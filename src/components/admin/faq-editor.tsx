@@ -68,7 +68,7 @@ export function FaqEditor({
   const suggestions = [...new Set(["General", ...categories])];
 
   return (
-    <div onKeyDown={onKeyDown} className="max-w-[90rem]">
+    <div onKeyDown={onKeyDown} className="mx-auto max-w-[100rem]">
       <SaveBar status={draft.published ? { label: "Live", tone: "success" } : { label: "Hidden", tone: "muted" }} pending={pending} dirty={dirty} saved={Boolean(draft.updatedAt)}>
         <button type="button" disabled={pending} onClick={() => save(false)} className={secondaryAction}>
           {draft.published ? <EyeOff className="size-4" aria-hidden="true" /> : <Save className="size-4" aria-hidden="true" />}
@@ -80,8 +80,8 @@ export function FaqEditor({
         </button>
       </SaveBar>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="grid min-w-0 content-start gap-6">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="grid grid-cols-1 min-w-0 content-start gap-6">
           <Card title="Question" description="Answer the way a counsellor would: direct, honest, and without promises of scores, offers, or visas.">
             <Field id="question" label="Question" hint={`${draft.question.length}/200`} error={errors.question}>
               <Input id="question" maxLength={200} value={draft.question} onChange={(event) => patch({ question: event.target.value })} aria-invalid={Boolean(errors.question)} aria-describedby={describedBy("question", errors.question, true)} />
@@ -150,7 +150,7 @@ export function FaqEditor({
           </Card>
         </div>
 
-        <aside className="grid content-start gap-4">
+        <aside className="grid grid-cols-1 content-start gap-4">
           <Section title="Preview" defaultOpen>
             <div className="overflow-hidden rounded-2xl ring-1 ring-cms-gray-25">
               <p className="bg-cms-field px-4 py-3 text-sm font-semibold">{draft.question || "The question appears here."}</p>

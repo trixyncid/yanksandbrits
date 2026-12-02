@@ -100,7 +100,7 @@ export function StoryEditor({
   const paragraphCount = draft.body.split(/\n\s*\n/).filter((part) => part.trim()).length;
 
   return (
-    <div onKeyDown={onKeyDown} className="max-w-[90rem]">
+    <div onKeyDown={onKeyDown} className="mx-auto max-w-[100rem]">
       <SaveBar status={draft.published ? { label: "Live", tone: "success" } : { label: "Hidden", tone: "muted" }} pending={pending} dirty={dirty} saved={Boolean(draft.updatedAt)}>
         <button type="button" disabled={pending} onClick={() => save(false)} className={secondaryAction}>
           {draft.published ? <EyeOff className="size-4" aria-hidden="true" /> : <Save className="size-4" aria-hidden="true" />}
@@ -112,8 +112,8 @@ export function StoryEditor({
         </button>
       </SaveBar>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="grid min-w-0 content-start gap-6">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="grid grid-cols-1 min-w-0 content-start gap-6">
           <Card title="Story" description="In the student's own words. Keep it true and specific: what was hard, what changed, where it led.">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field id="studentName" label="Student name" hint="As the student agreed to be named, e.g. first name only." error={errors.studentName}>
@@ -126,7 +126,7 @@ export function StoryEditor({
                   aria-describedby={describedBy("studentName", errors.studentName, true)}
                 />
               </Field>
-              <Field id="slug" label="Slug" hint={<span className="break-all">/success-stories/{draft.slug || "…"}</span>} error={errors.slug}>
+              <Field id="slug" label="Web address" hint={<span className="break-all">/success-stories/{draft.slug || "…"}</span>} error={errors.slug}>
                 <Input
                   id="slug"
                   value={draft.slug}
@@ -190,7 +190,7 @@ export function StoryEditor({
           </Card>
         </div>
 
-        <aside className="grid content-start gap-4">
+        <aside className="grid grid-cols-1 content-start gap-4">
           {/* Consent first: nothing else matters if the student has not agreed. */}
           <section className={cn("rounded-[1.75rem] p-5", draft.consent ? "bg-cms-blue-10" : "bg-white ring-2 ring-cms-blue/20")} aria-labelledby="consent-heading">
             <h2 id="consent-heading" className="flex items-center gap-2 text-base font-bold">
@@ -229,7 +229,7 @@ export function StoryEditor({
               </span>
             </label>
             {draft.id && draft.published ? (
-              <a href={`/success-stories/${draft.slug}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm font-semibold text-cms-blue hover:underline">
+              <a href={`/success-stories/${draft.slug}`} target="_blank" rel="noreferrer" className="inline-flex min-h-6 items-center gap-1.5 py-1 text-sm font-semibold text-cms-blue hover:underline">
                 View on site
                 <ExternalLink className="size-3.5" aria-hidden="true" />
               </a>

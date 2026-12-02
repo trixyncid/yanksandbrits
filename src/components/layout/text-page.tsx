@@ -1,10 +1,7 @@
 import { FaqList } from "@/components/layout/faq-list";
+import { Container, PageHeader } from "@/components/layout/section";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
-import { JsonLd } from "@/components/seo/json-ld";
 import type { Locale } from "@/i18n/routing";
-import { breadcrumbJsonLd } from "@/lib/seo/metadata";
-import { localePath } from "@/lib/utils";
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 export function TextPage({
@@ -29,43 +26,24 @@ export function TextPage({
   wide?: boolean;
 }) {
   return (
-    <article className={`mx-auto w-full px-4 py-12 md:px-6 md:py-16 ${wide ? "max-w-6xl" : "max-w-3xl"}`}>
-      <JsonLd data={breadcrumbJsonLd(locale, crumbs)} />
-      <Reveal>
-        <nav aria-label="Breadcrumb" className="text-sm text-muted">
-          <ol className="flex flex-wrap gap-2">
-            {crumbs.map((crumb, index) => (
-              <li key={crumb.path} className="flex gap-2">
-                {index > 0 ? <span aria-hidden="true">/</span> : null}
-                {index === crumbs.length - 1 ? (
-                  <span aria-current="page">{crumb.name}</span>
-                ) : (
-                  <Link href={localePath(locale, crumb.path)} className="underline-offset-4 hover:underline">
-                    {crumb.name}
-                  </Link>
-                )}
-              </li>
-            ))}
-          </ol>
-        </nav>
-      </Reveal>
-      <Reveal className="mt-6 rounded-[2rem] bg-white p-6 shadow-[var(--shadow-card)] md:p-10" delay={0.06}>
-        <p className="text-sm font-semibold text-accent">{eyebrow}</p>
-        <h1 className="mt-3 text-[clamp(2.25rem,1.2rem+2.4vw,3.5rem)] leading-[1.08] font-semibold tracking-tight">{title}</h1>
-        {draft ? <p className="mt-4 rounded-2xl bg-accent-soft px-4 py-3 text-sm font-semibold text-accent">{draft}</p> : null}
-        <p className="mt-5 text-lg leading-8 text-muted">{body}</p>
-        <Stagger className="mt-10 space-y-8" delay={0.1}>
+    <article className="bg-white">
+      <PageHeader locale={locale} crumbs={crumbs} eyebrow={eyebrow} title={title} body={body}>
+        {draft ? <p className="mt-8 max-w-[60ch] rounded-2xl border border-brand/20 bg-white px-5 py-3 text-sm leading-6 font-semibold text-brand">{draft}</p> : null}
+      </PageHeader>
+      {/* Legal text sits in one card with a readable measure. */}
+      <Container narrow={!wide} className="py-16 md:py-24">
+        <Stagger className="divide-y divide-line rounded-3xl border border-line bg-white px-6 shadow-[0_24px_60px_rgb(25_27_34/0.06)] empty:hidden md:px-10" delay={0.05}>
           {blocks.map((block) => (
             <StaggerItem key={block.heading} as="div">
-              <section>
-                <h2 className="text-2xl font-semibold tracking-tight">{block.heading}</h2>
-                <p className="mt-3 leading-7">{block.body}</p>
+              <section className="py-8">
+                <h2 className="text-2xl leading-tight">{block.heading}</h2>
+                <p className="mt-3 text-[1.05rem] leading-8 text-muted">{block.body}</p>
               </section>
             </StaggerItem>
           ))}
         </Stagger>
-        {children}
-      </Reveal>
+        {children ? <Reveal>{children}</Reveal> : null}
+      </Container>
     </article>
   );
 }

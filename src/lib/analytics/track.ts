@@ -4,7 +4,6 @@ export type AnalyticsEvent =
   | { name: "lead_form_start" }
   | { name: "lead_form_submit"; status: "success" | "failure" }
   | { name: "program_view"; slug: string }
-  | { name: "tutor_view"; slug: string }
   | { name: "expo_register_click"; slug: string }
   | { name: "article_read_50"; slug: string }
   | { name: "article_read_90"; slug: string }

@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { hashIp, notifyLead, recordLead } from "@/lib/leads/store";
 import { leadSchema } from "@/lib/validation/lead";
 import { normalizeWhatsapp } from "@/lib/validation/phone";
+import { passesTurnstile } from "@/lib/validation/turnstile";
 
 export type LeadActionResult = { ok: true; id: string } | { ok: false; error: "invalid" | "limited" | "unavailable" };
 
@@ -32,6 +33,7 @@ export async function submitLead(input: unknown): Promise<LeadActionResult> {
   if (!whatsapp) return { ok: false, error: "invalid" };
   const headerList = await headers();
   const ip = headerList.get("x-forwarded-for")?.split(",")[0]?.trim() || headerList.get("x-real-ip") || "local";
+  if (!(await passesTurnstile(parsed.data.turnstileToken, ip))) return { ok: false, error: "invalid" };
 
   try {
     const result = await recordLead(

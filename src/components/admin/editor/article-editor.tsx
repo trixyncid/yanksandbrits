@@ -13,6 +13,7 @@ import type { ArticleInput } from "@/lib/cms/validation";
 import { cn } from "@/lib/utils";
 import { DateTimePicker } from "../date-time-picker";
 import { describedBy, Field, Input, Textarea } from "../field";
+import { MediaPicker } from "../media-picker";
 import { panel, primaryAction, secondaryAction } from "../page-header";
 import { Section } from "../section";
 import { StatusBadge } from "../status-badge";
@@ -54,7 +55,7 @@ const editorProps = {
   },
 };
 
-export function ArticleEditor({ initial, categories, canDelete }: { initial: ArticleDraft; categories: string[]; canDelete: boolean }) {
+export function ArticleEditor({ initial, categories, images, canDelete }: { initial: ArticleDraft; categories: string[]; images: string[]; canDelete: boolean }) {
   const [draft, setDraft] = useState(initial);
   const [dirty, setDirty] = useState(false);
   const [slugTouched, setSlugTouched] = useState(Boolean(initial.id));
@@ -153,10 +154,10 @@ export function ArticleEditor({ initial, categories, canDelete }: { initial: Art
   const publicPath = `/articles/${draft.slug || "…"}`;
 
   return (
-    <div onKeyDown={onKeyDown} className="max-w-[90rem]">
+    <div onKeyDown={onKeyDown} className="mx-auto max-w-[100rem]">
       {/* Action bar */}
       <div className="sticky top-[var(--cms-top)] z-30 -mx-4 mb-6 flex flex-wrap items-center gap-3 border-b border-cms-field bg-cms-field/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-        <div className="flex min-w-0 flex-1 items-center gap-3">
+        <div className="flex min-w-48 flex-1 items-center gap-3">
           <StatusBadge state={state} />
           <SaveStatus pending={pending} dirty={dirty} updatedAt={draft.updatedAt} />
         </div>
@@ -186,7 +187,7 @@ export function ArticleEditor({ initial, categories, canDelete }: { initial: Art
         </div>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         {/* Writing column */}
         <div className="min-w-0">
           <label htmlFor="title" className="sr-only">
@@ -223,7 +224,7 @@ export function ArticleEditor({ initial, categories, canDelete }: { initial: Art
         </div>
 
         {/* Settings column */}
-        <aside className="grid content-start gap-4">
+        <aside className="grid grid-cols-1 content-start gap-4">
           <Section title="Publishing" defaultOpen>
             {/* The site is English only. Older Bahasa records stay in the CMS but are never shown. */}
             {draft.locale === "id" ? (
@@ -235,7 +236,7 @@ export function ArticleEditor({ initial, categories, canDelete }: { initial: Art
                 </button>
               </div>
             ) : null}
-            <Field id="slug" label="Slug" error={errors.slug} hint={<span className="break-all">{publicPath}</span>}>
+            <Field id="slug" label="Web address" error={errors.slug} hint={<span className="break-all">{publicPath}</span>}>
               <Input
                 id="slug"
                 value={draft.slug}
@@ -267,7 +268,7 @@ export function ArticleEditor({ initial, categories, canDelete }: { initial: Art
             </Field>
             {draft.authorName ? <p className="text-xs text-cms-ink/60">Author: {draft.authorName}</p> : null}
             {draft.id && state === "published" ? (
-              <a href={publicPath} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm font-semibold text-cms-blue hover:underline">
+              <a href={publicPath} target="_blank" rel="noreferrer" className="inline-flex min-h-6 items-center gap-1.5 py-1 text-sm font-semibold text-cms-blue hover:underline">
                 View on site
                 <ExternalLink className="size-3.5" aria-hidden="true" />
               </a>
@@ -275,7 +276,7 @@ export function ArticleEditor({ initial, categories, canDelete }: { initial: Art
           </Section>
 
           <Section title="Summary" defaultOpen>
-            <Field id="excerpt" label="Excerpt" error={errors.excerpt} hint={`${draft.excerpt.length}/300 · Shown on article cards.`}>
+            <Field id="excerpt" label="Short summary" error={errors.excerpt} hint={`${draft.excerpt.length}/300 · Shown on article cards.`}>
               <Textarea id="excerpt" rows={3} maxLength={300} value={draft.excerpt} onChange={(event) => update("excerpt", event.target.value)} />
             </Field>
             <Field id="category" label="Category" error={errors.category}>
@@ -290,23 +291,27 @@ export function ArticleEditor({ initial, categories, canDelete }: { initial: Art
           </Section>
 
           <Section title="Cover image">
-            <Field id="coverImage" label="Image URL" error={errors.coverImage} hint="An https:// URL or a path such as /images/cover.jpg.">
-              <Input id="coverImage" value={draft.coverImage} onChange={(event) => update("coverImage", event.target.value)} placeholder="https://…" spellCheck={false} />
-            </Field>
-            {draft.coverImage && /^(https?:\/\/|\/)/.test(draft.coverImage) ? (
-              // eslint-disable-next-line @next/next/no-img-element -- arbitrary editor URLs are not in next/image's allowlist
-              <img src={draft.coverImage} alt="" className="aspect-[16/9] w-full rounded-xl border border-cms-field object-cover" />
-            ) : null}
-            <Field id="coverAlt" label="Alt text" error={errors.coverAlt} hint="Describe the image for screen readers.">
+            <MediaPicker
+              id="coverImage"
+              label="Cover photo"
+              spec="16:9, at least 1200 wide"
+              ratio={16 / 9}
+              minWidth={1200}
+              value={draft.coverImage}
+              onChange={(value) => update("coverImage", value)}
+              siteImages={images}
+              error={errors.coverImage}
+            />
+            <Field id="coverAlt" label="Image description" error={errors.coverAlt} hint="Describes the image for people who can't see it.">
               <Input id="coverAlt" maxLength={200} value={draft.coverAlt} onChange={(event) => update("coverAlt", event.target.value)} />
             </Field>
           </Section>
 
-          <Section title="Search engines">
-            <Field id="seoTitle" label="SEO title" error={errors.seoTitle} hint={`${draft.seoTitle.length}/60 · Defaults to the article title.`}>
+          <Section title="Google search">
+            <Field id="seoTitle" label="Title in Google" error={errors.seoTitle} hint={`${draft.seoTitle.length}/60 · Defaults to the article title.`}>
               <Input id="seoTitle" maxLength={60} value={draft.seoTitle} onChange={(event) => update("seoTitle", event.target.value)} placeholder={draft.title.slice(0, 60)} />
             </Field>
-            <Field id="seoDescription" label="Meta description" error={errors.seoDescription} hint={`${draft.seoDescription.length}/155 · Defaults to the excerpt.`}>
+            <Field id="seoDescription" label="Description in Google" error={errors.seoDescription} hint={`${draft.seoDescription.length}/155 · Defaults to the excerpt.`}>
               <Textarea
                 id="seoDescription"
                 rows={3}
@@ -316,7 +321,7 @@ export function ArticleEditor({ initial, categories, canDelete }: { initial: Art
                 placeholder={draft.excerpt.slice(0, 155)}
               />
             </Field>
-            <div className="rounded-xl border border-cms-field bg-cms-field p-3.5" aria-label="Search result preview">
+            <div className="rounded-xl border border-cms-field bg-cms-field p-3.5" aria-label="How it may look in Google">
               <p className="truncate text-xs text-cms-ink/55">{publicPath}</p>
               <p className="mt-0.5 line-clamp-1 text-[0.95rem] font-medium text-cms-blue">{draft.seoTitle || draft.title || "Article title"}</p>
               <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-cms-ink/60">{draft.seoDescription || draft.excerpt || "The meta description appears here."}</p>
@@ -353,7 +358,7 @@ function TagsField({ tags, onChange, error }: { tags: string[]; onChange: (tags:
         {tags.map((tag) => (
           <span key={tag} className="inline-flex items-center gap-1 rounded-full bg-cms-blue-10 py-0.5 pr-1 pl-2.5 text-xs font-semibold text-cms-blue">
             {tag}
-            <button type="button" onClick={() => onChange(tags.filter((item) => item !== tag))} aria-label={`Remove tag ${tag}`} className="rounded-full p-0.5 hover:bg-cms-blue/10">
+            <button type="button" onClick={() => onChange(tags.filter((item) => item !== tag))} aria-label={`Remove tag ${tag}`} className="-m-[5px] rounded-full p-[7px] hover:bg-cms-blue/10">
               <X className="size-3" aria-hidden="true" />
             </button>
           </span>
@@ -372,7 +377,7 @@ function TagsField({ tags, onChange, error }: { tags: string[]; onChange: (tags:
           }}
           onBlur={() => add(value)}
           maxLength={40}
-          className="min-w-24 flex-1 bg-transparent px-1 py-0.5 text-sm outline-none focus-visible:outline-none"
+          className="min-h-8 min-w-24 flex-1 bg-transparent px-1 py-0.5 text-sm outline-none focus-visible:outline-none"
         />
       </div>
     </Field>

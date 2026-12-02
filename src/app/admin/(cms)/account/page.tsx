@@ -14,9 +14,9 @@ export default async function AccountPage() {
   const user = await requireUser();
 
   return (
-    <div className="max-w-3xl">
+    <div className="mx-auto max-w-[100rem]">
       <PageHeader eyebrow="Account" title={user.name} description={`${user.email} · ${user.role}`} />
-      <div className="grid gap-6">
+      <div className="grid max-w-3xl gap-6">
         <section className={cn(panel, "p-5")} aria-labelledby="password-heading">
           <h2 id="password-heading" className="mb-4 text-base font-semibold">
             Change password

@@ -3,7 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
 import type { Locale } from "@/i18n/routing";
 import { db } from "@/lib/db";
-import { fallbackPrograms, parseModules } from "./fallback";
+import { parseModules } from "./fallback";
 import { defaultProgramImage, type Program } from "./types";
 
 export { parseModules };
@@ -16,26 +16,20 @@ export async function getPrograms(locale: Locale): Promise<Program[]> {
   cacheTag(programsTag);
   cacheLife("hours");
 
-  if (!process.env.DATABASE_URL) return fallbackPrograms(locale);
+  // The CMS is the only source: no bundled copy, so the site never shows text editors cannot see.
+  if (!process.env.DATABASE_URL) return [];
 
   try {
     const rows = await db.program.findMany({
-      where: { locale },
+      where: { locale, published: true },
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
     });
-    // Only a table with no programs at all means the CMS was never seeded. If it has programs but
-    // none in this language, say so instead of quietly showing the bundled copy.
-    if (rows.length === 0) {
-      if ((await db.program.count()) === 0) return fallbackPrograms(locale);
-      console.warn(`[programs] The CMS has no "${locale}" programs. Import them with \`bun run db:seed\`.`);
-    }
-    return rows.filter((row) => row.published).map(toProgram);
+    if (rows.length === 0) console.warn(`[programs] The CMS has no live "${locale}" programs; the site shows none.`);
+    return rows.map(toProgram);
   } catch (error) {
-    console.error(
-      "[programs] Falling back to bundled programs:",
-      error instanceof Error ? error.message : error,
-    );
-    return fallbackPrograms(locale);
+    console.error("[programs] Could not read programs from the CMS:", error instanceof Error ? error.message : error);
+    // Re-thrown, not returned empty: an empty result would be cached and blank the site for hours.
+    throw error;
   }
 }
 

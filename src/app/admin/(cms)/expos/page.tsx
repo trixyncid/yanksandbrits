@@ -31,7 +31,7 @@ export default async function ExposPage() {
       <PageHeader
         eyebrow="Growth"
         title="Expos"
-        description="The lineup on the Expo page. Dated expos are listed first, soonest first, and drop off after they end. The next one also appears on the home page."
+        description="Events listed on the Expo page. Upcoming ones show first and disappear once they are over. The next one is also shown on the home page."
         actions={
           <Link href="/admin/expos/new" className={primaryAction}>
             <CalendarPlus className="size-4" aria-hidden="true" />
@@ -44,7 +44,10 @@ export default async function ExposPage() {
         <section className={panel}>
           <div className="px-6 py-16 text-center">
             <p className="font-semibold">No expos yet</p>
-            <p className="mx-auto mt-1 max-w-[46ch] text-sm leading-6 text-cms-ink/60">Add a fair or briefing. Leave the date empty until it is confirmed; the site shows “Awaiting confirmation”.</p>
+            <p className="mx-auto mt-1 max-w-[46ch] text-sm leading-6 text-cms-ink/60">Add your next education fair or info session. No date yet? Leave it blank and the site shows “Awaiting confirmation”.</p>
+            <Link href="/admin/expos/new" className={cn(primaryAction, "mt-5")}>
+              Add an expo
+            </Link>
           </div>
         </section>
       ) : (
@@ -53,7 +56,7 @@ export default async function ExposPage() {
             <span className="font-semibold text-cms-ink tabular-nums">{rows.length}</span> expo{rows.length === 1 ? "" : "s"} · <span className="tabular-nums">{live}</span> on the site
           </p>
           {/* Scrolls sideways on narrow screens; the actions menu renders in a portal, so it is never clipped. */}
-          <div className="overflow-x-auto pb-2">
+          <div className="relative overflow-x-auto pb-2">
             <table className="w-full min-w-[50rem] border-separate border-spacing-0">
               <thead>
                 <tr className="[&>th]:border-b [&>th]:border-cms-gray-25">

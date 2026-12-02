@@ -101,11 +101,11 @@ export function ConsentBanner({ copy, locale, gaId }: { copy: Bundle["consent"];
 
   return (
     <div
-      className="fixed right-4 bottom-[calc(var(--bar-h)+1rem)] left-4 z-[var(--z-banner)] max-w-md rounded-2xl border border-line bg-white p-4 shadow-[var(--shadow-card)] lg:bottom-4 lg:left-4"
+      className="fixed right-4 bottom-4 left-4 z-[var(--z-banner)] max-w-md rounded-3xl border border-line bg-white p-5 shadow-[var(--shadow)]"
       role="dialog"
       aria-labelledby="consent-title"
     >
-      <p id="consent-title" className="font-semibold">
+      <p id="consent-title" className="font-display text-xl">
         {copy.title}
       </p>
       <p className="mt-2 text-sm leading-6 text-muted">{copy.body}</p>
@@ -117,14 +117,14 @@ export function ConsentBanner({ copy, locale, gaId }: { copy: Bundle["consent"];
         {copy.necessary}
       </label>
       <label className="flex min-h-11 items-center gap-3 text-sm">
-        <input type="checkbox" className="size-5 accent-accent" checked={analytics} onChange={(event) => setAnalytics(event.target.checked)} />
+        <input type="checkbox" className="size-5 accent-brand" checked={analytics} onChange={(event) => setAnalytics(event.target.checked)} />
         {copy.analytics}
       </label>
       <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-        <button type="button" className="min-h-11 rounded-full bg-brand px-4 font-semibold text-white" onClick={() => save(analytics)}>
+        <button type="button" className="min-h-11 rounded-full bg-brand px-5 font-semibold text-white transition-colors hover:bg-brand-deep" onClick={() => save(analytics)}>
           {copy.save}
         </button>
-        <button type="button" className="min-h-11 rounded-full border border-line px-4 font-semibold" onClick={() => save(false)}>
+        <button type="button" className="min-h-11 rounded-full border border-line px-5 font-semibold transition-colors hover:bg-surface" onClick={() => save(false)}>
           {copy.reject}
         </button>
       </div>
@@ -158,9 +158,9 @@ export function DesktopPrompt({ copy, locale }: { copy: Bundle["prompt"]; locale
   if (!open) return null;
 
   return (
-    <aside className="fixed top-24 right-4 z-[var(--z-banner)] hidden w-80 rounded-2xl border border-line bg-white p-4 shadow-[var(--shadow-card)] lg:block" aria-labelledby="soft-prompt-title">
+    <aside className="fixed top-24 right-4 z-[var(--z-banner)] hidden w-80 rounded-3xl border border-line bg-white p-5 shadow-[var(--shadow)] lg:block" aria-labelledby="soft-prompt-title">
       <div className="flex items-start justify-between gap-3">
-        <p id="soft-prompt-title" className="font-semibold">
+        <p id="soft-prompt-title" className="font-display text-xl">
           {copy.title}
         </p>
         <button type="button" className="grid size-11 place-items-center" onClick={() => setOpen(false)} aria-label={copy.dismiss}>
@@ -170,7 +170,7 @@ export function DesktopPrompt({ copy, locale }: { copy: Bundle["prompt"]; locale
       <p className="mt-2 text-sm leading-6 text-muted">{copy.body}</p>
       <Link
         href={`${localePath(locale, "/contact")}#form`}
-        className="mt-4 inline-flex min-h-11 items-center font-semibold text-accent"
+        className="mt-4 inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline"
         onClick={() => track({ name: "cta_click", location: "desktop-prompt", label: copy.cta })}
       >
         {copy.cta}
@@ -214,7 +214,7 @@ export function FloatingWhatsapp({ href, fallbackHref, label }: { href: string |
       fallbackHref={fallbackHref}
       label={label}
       page="float"
-      className="fixed right-4 bottom-[calc(var(--bar-h)+1rem)] z-[var(--z-float)] grid size-14 place-items-center rounded-full bg-brand text-white shadow-[var(--shadow-card)] lg:bottom-6"
+      className="fixed right-4 bottom-6 z-[var(--z-float)] grid size-14 place-items-center rounded-full bg-brand text-white shadow-[0_12px_30px_rgb(37_60_161/0.4)] ring-4 ring-white transition-all hover:-translate-y-0.5 hover:bg-brand-deep"
     >
       <WhatsappIcon className="size-6" />
     </WhatsappButton>

@@ -37,7 +37,7 @@ export async function saveAd(raw: AdInput): Promise<AdSaveResult> {
   const { id, ...input } = parsed.data;
 
   const clash = await db.ad.findFirst({ where: { slug: input.slug, ...(id ? { NOT: { id } } : {}) }, select: { id: true } });
-  if (clash) return { ok: false, message: "Another campaign already uses this id.", fieldErrors: { slug: "Campaign id is taken" } };
+  if (clash) return { ok: false, message: "Another ad already uses this tracking name. Try a different one.", fieldErrors: { slug: "This name is already taken" } };
 
   if (input.active) {
     const others = await db.ad.findMany({
@@ -57,7 +57,7 @@ export async function saveAd(raw: AdInput): Promise<AdSaveResult> {
 
   const data = toData(input);
   if (id) {
-    if (!(await db.ad.findUnique({ where: { id }, select: { id: true } }))) return { ok: false, message: "This campaign no longer exists." };
+    if (!(await db.ad.findUnique({ where: { id }, select: { id: true } }))) return { ok: false, message: "This ad has been deleted. Refresh the page to see the latest list." };
     const saved = await db.ad.update({ where: { id }, data, select: { id: true, updatedAt: true } });
     return { ok: true, id: saved.id, updatedAt: saved.updatedAt.toISOString() };
   }
@@ -81,7 +81,7 @@ function toData(input: Omit<AdValues, "id">) {
 }
 
 export async function deleteAd(user: CmsUser, id: string) {
-  if (user.role !== "admin") return { ok: false as const, message: "Only an admin can delete a campaign. Pause it instead." };
+  if (user.role !== "admin") return { ok: false as const, message: "Only an admin can delete an ad. You can pause it instead." };
   const deleted = await db.ad.deleteMany({ where: { id } });
-  return deleted.count ? { ok: true as const } : { ok: false as const, message: "This campaign no longer exists." };
+  return deleted.count ? { ok: true as const } : { ok: false as const, message: "This ad has been deleted. Refresh the page to see the latest list." };
 }

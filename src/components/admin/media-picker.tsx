@@ -49,7 +49,7 @@ export function MediaPicker({
     event.target.value = "";
     if (!file) return;
     if (file.size > maxUploadBytes) {
-      setUploadError("Images can be up to 5 MB.");
+      setUploadError("Images can be up to 4 MB. Try a smaller or compressed version.");
       return;
     }
     setUploading(true);
@@ -145,16 +145,24 @@ function sizeWarning(size: Size, ratio?: number, minWidth?: number) {
 
 function Library({ open, onOpenChange, siteImages, onPick }: { open: boolean; onOpenChange: (open: boolean) => void; siteImages: string[]; onPick: (url: string) => void }) {
   const [items, setItems] = useState<MediaItem[] | null>(null);
+  const [more, setMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function load() {
+  // Without `after`, starts over from the newest upload; with it, adds the next page.
+  async function load(after?: string) {
     setError(null);
+    setLoadingMore(Boolean(after));
     try {
-      const response = await fetch("/api/media");
+      const response = await fetch(after ? `/api/media?after=${after}` : "/api/media");
       if (!response.ok) throw new Error();
-      setItems(((await response.json()) as { items: MediaItem[] }).items);
+      const page = (await response.json()) as { items: MediaItem[]; more: boolean };
+      setItems((current) => (after ? [...(current ?? []), ...page.items] : page.items));
+      setMore(page.more);
     } catch {
       setError("The library could not load. Try again.");
+    } finally {
+      setLoadingMore(false);
     }
   }
 
@@ -191,11 +199,17 @@ function Library({ open, onOpenChange, siteImages, onPick }: { open: boolean; on
             <h3 className="text-sm font-semibold">Uploads</h3>
             {error ? <p className="mt-2 text-sm text-danger">{error}</p> : null}
             {items === null && !error ? <p className="mt-2 text-sm text-cms-ink/60">Loading…</p> : null}
-            {items?.length === 0 ? <p className="mt-2 text-sm text-cms-ink/60">Nothing uploaded yet.</p> : null}
+            {items?.length === 0 ? <p className="mt-2 text-sm text-cms-ink/60">No uploads yet. Pick a site image below, or upload your own.</p> : null}
             <Grid
               items={(items ?? []).map((item) => ({ url: item.url, caption: `${item.filename}${item.width ? ` · ${item.width}×${item.height}` : ""}` }))}
               onPick={pick}
             />
+            {more && items?.length ? (
+              <button type="button" onClick={() => void load(items[items.length - 1].id)} disabled={loadingMore} className={cn(secondaryAction, "mt-4 min-h-9 w-full")}>
+                {loadingMore ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : null}
+                {loadingMore ? "Loading…" : "Show older uploads"}
+              </button>
+            ) : null}
             {siteImages.length ? (
               <>
                 <h3 className="mt-6 text-sm font-semibold">Site images</h3>

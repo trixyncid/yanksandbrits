@@ -22,9 +22,12 @@ export const leadSchema = z.object({
   name: z.string().trim().min(2).max(80),
   whatsapp: z.string().trim().refine((value) => normalizeWhatsapp(value) !== null),
   // Program slugs come from the CMS, so the shape is checked rather than a fixed list.
-  programs: z.array(z.string().max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)).min(1).max(12),
+  // Optional: parents often do not know the program yet, and a counsellor helps them choose.
+  programs: z.array(z.string().max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)).max(12),
   consent: z.boolean().refine((value) => value),
   website: z.string().max(0),
+  // Cloudflare Turnstile token; required on the server only when Turnstile is configured.
+  turnstileToken: z.string().max(2048).optional(),
   attribution: attribution.optional(),
 });
 

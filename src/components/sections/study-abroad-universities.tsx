@@ -3,6 +3,7 @@
 import { SponsoredUniversityRow, useLiveUniversityAds } from "@/components/ads/sponsored-university";
 import type { SponsorAd } from "@/lib/sponsors/select";
 import { Reveal } from "@/components/motion/reveal";
+import { SectionIntro } from "@/components/layout/section";
 import type { Bundle } from "@/content/types";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useMemo, useState, type ReactNode } from "react";
@@ -31,23 +32,16 @@ export function StudyAbroadUniversities({
   if (!sponsored.length) return null;
 
   return (
-    <section id="universities" className="relative overflow-hidden bg-white px-4 py-16 md:px-6 md:py-24">
-      <div className="pointer-events-none absolute top-10 right-0 size-64 rounded-full bg-[radial-gradient(circle,rgb(37_60_161/0.1),transparent_68%)]" aria-hidden="true" />
-
-      <Reveal className="relative mx-auto mb-10 w-full max-w-6xl md:mb-12">
-        <p className="text-sm font-semibold tracking-wide text-brand uppercase">{intro.eyebrow}</p>
-        <div className="mt-3 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <h2 className="max-w-[18ch] text-[clamp(1.9rem,1rem+1.5vw,2.85rem)] leading-[1.08] font-semibold tracking-tight">
-            {intro.title}
-          </h2>
-          <p className="max-w-[34ch] text-base leading-7 text-muted md:text-right">{intro.note}</p>
-        </div>
+    <section id="universities" className="scroll-mt-[var(--header-h)] bg-surface">
+      <div className="mx-auto w-full max-w-6xl px-5 py-20 md:px-8 md:py-28">
+      <Reveal className="mb-10 md:mb-12">
+        <SectionIntro center eyebrow={intro.eyebrow} title={intro.title} body={intro.note} />
       </Reveal>
 
       {/* A filter only helps once campaigns span more than one country. */}
       {filters.length > 2 ? (
         <div
-          className="relative mx-auto flex w-full max-w-6xl gap-2 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex justify-center gap-2 overflow-x-auto pb-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           role="tablist"
           aria-label={intro.eyebrow}
         >
@@ -59,9 +53,7 @@ export function StudyAbroadUniversities({
                 type="button"
                 role="tab"
                 aria-selected={active}
-                className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-all ${
-                  active ? "bg-brand text-white shadow-[0_8px_20px_rgb(37_60_161/0.25)]" : "bg-logo-soft text-ink hover:bg-accent-soft"
-                }`}
+                className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${active ? "bg-brand text-white" : "border border-line bg-white text-muted hover:border-brand/30 hover:text-ink"}`}
                 onClick={() => setFilter(item.id)}
               >
                 {item.label}
@@ -71,7 +63,7 @@ export function StudyAbroadUniversities({
         </div>
       ) : null}
 
-      <ul className="relative mx-auto mt-8 grid w-full max-w-6xl gap-3">
+      <ul className="mt-8 grid gap-3">
         <AnimatePresence mode="popLayout" initial={false}>
           {visible.map((ad) => (
             <motion.li
@@ -87,6 +79,7 @@ export function StudyAbroadUniversities({
           ))}
         </AnimatePresence>
       </ul>
+      </div>
     </section>
   );
 }

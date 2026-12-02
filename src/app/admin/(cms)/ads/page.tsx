@@ -38,15 +38,15 @@ export default async function AdsPage({ searchParams }: { searchParams: Promise<
   const visible = filter === "all" ? ads : ads.filter((ad) => ad.state === filter);
 
   return (
-    <div className="max-w-[90rem]">
+    <div className="mx-auto max-w-[100rem]">
       <PageHeader
         eyebrow="Advertising"
         title="Ads"
-        description="Ads run in two places: the Home hero banner and the Study abroad university directory. Paused and ended campaigns never show."
+        description="Promote universities and partners in two spots on the site: the big banner on the home page and the university list on Study abroad. Paused or finished ads are hidden automatically."
         actions={
           <Link href="/admin/ads/new" className={primaryAction}>
             <Megaphone className="size-4" aria-hidden="true" />
-            New campaign
+            New ad
           </Link>
         }
       />
@@ -67,8 +67,17 @@ export default async function AdsPage({ searchParams }: { searchParams: Promise<
       <section className={cn(panel, "overflow-hidden")}>
         {visible.length === 0 ? (
           <div className="px-6 py-16 text-center">
-            <p className="font-semibold">{ads.length === 0 ? "No campaigns yet" : "Nothing in this state"}</p>
-            <p className="mx-auto mt-1 max-w-[44ch] text-sm leading-6 text-cms-ink/60">Placements with no live campaign render nothing, so the site never shows empty ad boxes.</p>
+            <p className="font-semibold">{ads.length === 0 ? "No ads yet" : "No ads here"}</p>
+            <p className="mx-auto mt-1 max-w-[44ch] text-sm leading-6 text-cms-ink/60">
+              {ads.length === 0
+                ? "Create your first ad to promote a university or partner. Until then, the ad spots stay hidden, so visitors never see an empty box."
+                : "No ads match this filter. Pick another one above."}
+            </p>
+            {ads.length === 0 ? (
+              <Link href="/admin/ads/new" className={cn(primaryAction, "mt-5")}>
+                Create an ad
+              </Link>
+            ) : null}
           </div>
         ) : (
           <ul className="divide-y divide-cms-field">
@@ -95,7 +104,7 @@ export default async function AdsPage({ searchParams }: { searchParams: Promise<
                           .map((slot) => sponsorSlots[slot].label)
                           .join(", ")
                       ) : (
-                        <span className="font-semibold text-danger">No placement. Open it to pick one</span>
+                        <span className="font-semibold text-danger">Not shown anywhere yet. Open it to choose where it appears</span>
                       )}
                     </span>
                   </span>

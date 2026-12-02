@@ -25,7 +25,7 @@ export default async function FaqsPage() {
       <PageHeader
         eyebrow="Content"
         title="FAQ"
-        description="Questions on the FAQ page, in this order within each category. Program pages and the Contact page show the ones marked for them."
+        description="Answers to common questions, shown on the FAQ page in this order. You can also show a question on program pages or the Contact page."
         actions={
           <Link href="/admin/faqs/new" className={primaryAction}>
             <MessageCircleQuestion className="size-4" aria-hidden="true" />
@@ -38,7 +38,10 @@ export default async function FaqsPage() {
         <section className={panel}>
           <div className="px-6 py-16 text-center">
             <p className="font-semibold">No questions yet</p>
-            <p className="mx-auto mt-1 max-w-[44ch] text-sm leading-6 text-cms-ink/60">Add the questions parents and students ask most. The FAQ page shows a short note until one is live.</p>
+            <p className="mx-auto mt-1 max-w-[44ch] text-sm leading-6 text-cms-ink/60">Add the questions parents and students ask most. Until one is published, the FAQ page shows a short note instead.</p>
+            <Link href="/admin/faqs/new" className={cn(primaryAction, "mt-5")}>
+              Add a question
+            </Link>
           </div>
         </section>
       ) : (
@@ -47,7 +50,7 @@ export default async function FaqsPage() {
             <span className="font-semibold text-cms-ink tabular-nums">{rows.length}</span> question{rows.length === 1 ? "" : "s"} · <span className="tabular-nums">{live}</span> live
           </p>
           {/* Scrolls sideways on narrow screens; the actions menu renders in a portal, so it is never clipped. */}
-          <div className="overflow-x-auto pb-2">
+          <div className="relative overflow-x-auto pb-2">
             <table className="w-full min-w-[52rem] border-separate border-spacing-0">
               <thead>
                 <tr className="[&>th]:border-b [&>th]:border-cms-gray-25">

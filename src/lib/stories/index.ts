@@ -46,7 +46,8 @@ export async function getStories(): Promise<Story[]> {
     });
   } catch (error) {
     console.error("[stories] Not shown:", error instanceof Error ? error.message : error);
-    return [];
+    // Re-thrown, not returned empty: an empty result would be cached and blank the site for hours.
+    throw error;
   }
 }
 

@@ -1,4 +1,4 @@
-import { ArrowUpRight, BookUser, FileText, GraduationCap, HeartHandshake, Megaphone, SearchX, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, FileText, GraduationCap, Megaphone, SearchX, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/admin/page-header";
@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Search" };
 // Per-user and behind sign-in: allowed to block (see the CMS layout).
 export const instant = false;
 
-const icons: Record<string, LucideIcon> = { Articles: FileText, Programs: GraduationCap, Tutors: BookUser, Counsellors: HeartHandshake, Ads: Megaphone };
+const icons: Record<string, LucideIcon> = { Articles: FileText, Programs: GraduationCap, Ads: Megaphone };
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   await requireUser();
@@ -20,20 +20,20 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const total = groups.reduce((sum, group) => sum + group.hits.length, 0);
 
   return (
-    <div className="max-w-6xl">
+    <div className="mx-auto max-w-[100rem]">
       <PageHeader
         eyebrow="Search"
         title={query ? `“${query}”` : "Search"}
-        description={query.length < 2 ? "Type at least two characters in the search box above." : `${total} result${total === 1 ? "" : "s"} across articles, programs, people, and ads.`}
+        description={query.length < 2 ? "Type at least two characters in the search box above." : `${total} result${total === 1 ? "" : "s"} across articles, programs, and ads.`}
       />
       {query.length >= 2 && total === 0 ? (
         <div className="grid place-items-center rounded-[2rem] bg-white px-6 py-16 text-center">
           <SearchX className="size-10 text-cms-gray" aria-hidden="true" />
           <p className="mt-4 text-lg font-semibold">Nothing matches “{query}”</p>
-          <p className="mt-1 text-sm text-cms-ink/60">Try a shorter word, a slug, or a country.</p>
+          <p className="mt-1 text-sm text-cms-ink/60">Check the spelling, or try a shorter word such as part of a title or a country.</p>
         </div>
       ) : (
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {groups.map((group) => {
             const Icon = icons[group.label] ?? FileText;
             return (
@@ -45,7 +45,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                   {group.label}
                   <span className="ml-auto rounded-full bg-cms-blue-10 px-2.5 py-0.5 text-xs font-bold text-cms-blue">{group.hits.length}</span>
                 </h2>
-                <ul className="mt-3 grid gap-1">
+                <ul className="mt-3 grid grid-cols-1 gap-1">
                   {group.hits.map((hit) => (
                     <li key={hit.id}>
                       <Link href={hit.href} className="group flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-cms-field">

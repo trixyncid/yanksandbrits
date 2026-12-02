@@ -7,6 +7,10 @@ export const legacyRedirects: { source: string; destination: string; permanent: 
   // so every old prefixed address moves to the same page without the prefix.
   { source: "/:locale(id|en)", destination: "/", permanent: true },
   { source: "/:locale(id|en)/:path*", destination: "/:path*", permanent: true },
+  // The Counselling and Tutors pages were removed: send old links to the closest page that still exists.
+  { source: "/counselling", destination: "/contact", permanent: true },
+  { source: "/tutors", destination: "/programs", permanent: true },
+  { source: "/tutors/:slug", destination: "/programs", permanent: true },
   // Each expo is a section of /expo, not a page of its own. Temporary, since an expo's slug can change.
   { source: "/expo/:slug", destination: "/expo#:slug", permanent: false },
 ];

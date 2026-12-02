@@ -152,7 +152,7 @@ export function AdEditor({
   const university = draft.kind === "university";
 
   return (
-    <div onKeyDown={onKeyDown} className="max-w-[90rem]">
+    <div onKeyDown={onKeyDown} className="mx-auto max-w-[100rem]">
       <SaveBar status={stateOf(draft)} pending={pending} dirty={dirty} saved={Boolean(draft.updatedAt)}>
         {draft.active ? (
           <button type="button" disabled={pending} onClick={() => save(false)} className={secondaryAction}>
@@ -182,9 +182,9 @@ export function AdEditor({
         </p>
       ) : null}
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
-        <div className="grid min-w-0 content-start gap-6">
-          <Card title="Advertiser" description="Who is paying for this placement, and where the button sends visitors.">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="grid grid-cols-1 min-w-0 content-start gap-6">
+          <Card title="Advertiser" description="Who the ad is for, and where its button takes visitors.">
             <div role="radiogroup" aria-label="Advertiser type" className="grid gap-3 sm:grid-cols-2">
               {(
                 [
@@ -242,7 +242,7 @@ export function AdEditor({
                   aria-describedby={describedBy("advertiser", errors.advertiser)}
                 />
               </Field>
-              <Field id="slug" label="Campaign id" hint="Shows in analytics and UTM tags." error={errors.slug}>
+              <Field id="slug" label="Tracking name" hint="A short name to recognise this ad in visitor reports, e.g. monash-oct-2026. Visitors never see it." error={errors.slug}>
                 <Input
                   id="slug"
                   value={draft.slug}
@@ -258,7 +258,7 @@ export function AdEditor({
                 />
               </Field>
             </div>
-            <Field id="href" label="Link" hint="Full https:// address. UTM tags are added automatically." error={errors.href}>
+            <Field id="href" label="Link" hint="The full web address, starting with https://. Tracking is added for you." error={errors.href}>
               <Input
                 id="href"
                 type="url"
@@ -296,7 +296,7 @@ export function AdEditor({
             ) : null}
           </Card>
 
-          <Card title="Placements" description="Ads run in two places only: the Home hero banner and the Study abroad university directory.">
+          <Card title="Where it appears" description="Pick one or both: the big banner on the home page, or the university list on Study abroad.">
             {errors.slots ? <p className="text-danger text-sm">{errors.slots}</p> : null}
             <ul className="grid gap-3 sm:grid-cols-2">
               {slotIds.map((slot) => {
@@ -352,7 +352,7 @@ export function AdEditor({
             </ul>
           </Card>
 
-          <Card title="Copy" description="In English. No promises of admission, scores, or visas.">
+          <Card title="Ad text" description="Write in English. Never promise admission, scores, or visas.">
             <Field id="copy-title" label="Title" hint={`${copy.title.length}/60`} error={copyError("title")}>
               <Input
                 id="copy-title"
@@ -378,7 +378,7 @@ export function AdEditor({
           </Card>
         </div>
 
-        <aside className="grid content-start gap-4">
+        <aside className="grid grid-cols-1 content-start gap-4">
           <Section title="Schedule" defaultOpen>
             <div className="grid grid-cols-2 gap-3">
               <Field id="startsOn" label="Starts" error={errors.startsOn}>
@@ -388,10 +388,10 @@ export function AdEditor({
                 <Input id="endsOn" type="date" min={draft.startsOn} value={draft.endsOn} onChange={(event) => patch({ endsOn: event.target.value })} />
               </Field>
             </div>
-            <p className="text-cms-ink/60 -mt-2 text-xs">Both days included, in Medan time (WIB).</p>
+            <p className="text-cms-ink/60 -mt-2 text-xs">Both days included, in Medan time.</p>
           </Section>
 
-          <Section title="Creative" defaultOpen>
+          <Section title="Images" defaultOpen>
             <MediaPicker
               id="image"
               label="Banner image"
@@ -407,7 +407,7 @@ export function AdEditor({
               <MediaPicker
                 id="logo"
                 label="Logo (optional)"
-                spec="transparent PNG"
+                spec="PNG with a see-through background"
                 aspectClass="aspect-[8/3]"
                 fit="contain"
                 value={draft.logo}
@@ -418,7 +418,7 @@ export function AdEditor({
           </Section>
 
           <Section title="Preview" defaultOpen>
-            {draft.slots.length === 0 ? <p className="text-cms-ink/60 text-sm">Tick a placement to see how it looks.</p> : null}
+            {draft.slots.length === 0 ? <p className="text-cms-ink/60 text-sm">Choose where the ad appears to see how it looks.</p> : null}
             {hero ? (
               <figure className="grid gap-2">
                 <figcaption className="text-cms-ink/55 text-xs font-semibold">{sponsorSlots["home-hero"].label}</figcaption>
@@ -435,9 +435,9 @@ export function AdEditor({
 
           {draft.id && canDelete ? (
             <DeleteButton
-              label="Delete campaign"
+              label="Delete ad"
               title={`Delete ${draft.slug}?`}
-              description="It disappears from every placement. To stop it for now and keep its history, use Pause."
+              description="It is removed from the site for good. To stop it for a while and keep its history, use Pause instead."
               onConfirm={() => deleteAdAction(draft.id!)}
             />
           ) : null}

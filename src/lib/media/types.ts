@@ -9,7 +9,8 @@ export type MediaItem = {
   createdAt: string;
 };
 
-export const maxUploadBytes = 5 * 1024 * 1024;
+// Vercel refuses request bodies over 4.5 MB before our code runs, so the limit stays under it.
+export const maxUploadBytes = 4 * 1024 * 1024;
 export const acceptedImageTypes = ["image/jpeg", "image/png", "image/webp", "image/avif"] as const;
 
 export function mediaUrl(id: string) {

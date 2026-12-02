@@ -66,18 +66,16 @@ export async function getOverview(range: RangeDays) {
     newArticles,
     previousArticles,
     programs,
-    tutors,
-    counsellors,
     ads,
     activity,
     upcomingArticles,
+    newLeads,
+    previousLeads,
   ] = await Promise.all([
     db.article.findMany({ select: { status: true, publishedAt: true, locale: true, excerpt: true, seoDescription: true, coverImage: true } }),
     db.article.count({ where: { createdAt: { gte: since } } }),
     db.article.count({ where: { createdAt: { gte: previous, lt: since } } }),
     db.program.findMany({ select: { published: true, syllabus: true, locale: true } }),
-    db.tutor.findMany({ select: { published: true, featured: true } }),
-    db.counsellor.findMany({ select: { published: true, onDesk: true } }),
     db.ad.findMany({
       where: { active: true, ...showing, endsOn: { gte: new Date(months[0].start) }, startsOn: { lt: new Date(months[6].end) } },
       select: { id: true, slug: true, advertiser: true, kind: true, startsOn: true, endsOn: true, country: true },
@@ -85,8 +83,6 @@ export async function getOverview(range: RangeDays) {
     Promise.all([
       db.article.findMany({ where: { updatedAt: { gte: previous } }, select: { updatedAt: true } }),
       db.program.findMany({ where: { updatedAt: { gte: previous } }, select: { updatedAt: true } }),
-      db.tutor.findMany({ where: { updatedAt: { gte: previous } }, select: { updatedAt: true } }),
-      db.counsellor.findMany({ where: { updatedAt: { gte: previous } }, select: { updatedAt: true } }),
       db.ad.findMany({ where: { updatedAt: { gte: previous } }, select: { updatedAt: true } }),
     ]),
     db.article.findMany({
@@ -95,6 +91,8 @@ export async function getOverview(range: RangeDays) {
       take: 5,
       select: { id: true, title: true, publishedAt: true, locale: true },
     }),
+    db.lead.count({ where: { createdAt: { gte: since } } }),
+    db.lead.count({ where: { createdAt: { gte: previous, lt: since } } }),
   ]);
 
   const published = articles.filter((article) => article.status === "published" && article.publishedAt && article.publishedAt <= now).length;
@@ -137,13 +135,11 @@ export async function getOverview(range: RangeDays) {
       live: catalog.filter((program) => program.published).length,
       total: catalog.length,
       averageModules: moduleCounts.length ? Math.round(moduleCounts.reduce((sum, count) => sum + count, 0) / moduleCounts.length) : 0,
-      usingFallback: programs.length === 0,
+      usingFallback: programs.length === 0, // true when the CMS has no programs at all
     },
-    people: {
-      tutors: tutors.filter((tutor) => tutor.published).length,
-      featuredTutors: tutors.filter((tutor) => tutor.published && tutor.featured).length,
-      counsellors: counsellors.filter((counsellor) => counsellor.published).length,
-      onDesk: counsellors.filter((counsellor) => counsellor.published && counsellor.onDesk).length,
+    leads: {
+      newInRange: newLeads,
+      change: previousLeads === 0 ? null : Math.round(((newLeads - previousLeads) / previousLeads) * 100),
     },
     activity: {
       columns: current,
@@ -171,13 +167,13 @@ export async function getOverview(range: RangeDays) {
           const start = ad.startsOn.toISOString().slice(0, 10);
           return start > today && start <= inSevenDays;
         })
-        .map((ad) => ({ kind: "ad-start" as const, id: ad.id, title: ad.advertiser, detail: "Campaign starts", at: ad.startsOn.toISOString(), href: `/admin/ads/${ad.id}` })),
+        .map((ad) => ({ kind: "ad-start" as const, id: ad.id, title: ad.advertiser, detail: "Ad starts", at: ad.startsOn.toISOString(), href: `/admin/ads/${ad.id}` })),
       ...ads
         .filter((ad) => {
           const end = ad.endsOn.toISOString().slice(0, 10);
           return end >= today && end <= inSevenDays;
         })
-        .map((ad) => ({ kind: "ad-end" as const, id: ad.id, title: ad.advertiser, detail: "Campaign ends", at: ad.endsOn.toISOString(), href: `/admin/ads/${ad.id}` })),
+        .map((ad) => ({ kind: "ad-end" as const, id: ad.id, title: ad.advertiser, detail: "Ad ends", at: ad.endsOn.toISOString(), href: `/admin/ads/${ad.id}` })),
     ].sort((a, b) => a.at.localeCompare(b.at)),
   };
 }
@@ -190,11 +186,11 @@ export const getShellCounts = cache(async () => {
   const now = new Date();
   const today = todayWib(now);
   const week = new Date(now.getTime() + 7 * DAY);
-  const [drafts, liveAds, unassignedLeads, scheduledSoon, adsChanging] = await Promise.all([
+  const [drafts, liveAds, newLeads, scheduledSoon, adsChanging] = await Promise.all([
     db.article.count({ where: { status: "draft" } }),
     db.ad.count({ where: { active: true, ...showing, startsOn: { lte: new Date(`${today}T00:00:00Z`) }, endsOn: { gte: new Date(`${today}T00:00:00Z`) } } }),
-    // Leads waiting for a counsellor: the number someone has to act on.
-    db.lead.count({ where: { counsellorId: null } }),
+    // Leads from the last 24 hours: the ones someone should be replying to now.
+    db.lead.count({ where: { createdAt: { gte: new Date(now.getTime() - DAY) } } }),
     db.article.findMany({
       where: { status: "published", publishedAt: { gt: now, lte: week } },
       orderBy: { publishedAt: "asc" },
@@ -227,13 +223,13 @@ export const getShellCounts = cache(async () => {
       return {
         id: `ad-${ad.id}`,
         title: ad.advertiser,
-        detail: starting ? "Campaign starts" : "Campaign ends",
+        detail: starting ? "Ad starts" : "Ad ends",
         at: (starting ? ad.startsOn : ad.endsOn).toISOString(),
         href: `/admin/ads/${ad.id}`,
       };
     }),
   ].sort((a, b) => a.at.localeCompare(b.at));
-  return { drafts, liveAds, unassignedLeads, notifications };
+  return { drafts, liveAds, newLeads, notifications };
 });
 
 export type ShellCounts = Awaited<ReturnType<typeof getShellCounts>>;

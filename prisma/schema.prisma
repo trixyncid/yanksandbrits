@@ -54,7 +54,6 @@ model User {
   accounts      Account[]
   articles      Article[]
   media         Media[]
-  assignedLeads Lead[]
 
   @@map("user")
 }
@@ -104,6 +103,16 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+// Better Auth's sign-in attempt counter. In the database, not in memory, so every server instance shares it.
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rate_limit")
 }
 
 model Article {
@@ -188,47 +197,6 @@ model Media {
 
   @@index([createdAt])
   @@map("media")
-}
-
-// One record per person. Text that changes by language lives in `content`:
-// { "id": { role, bio, specialisations[], countries[] }, "en": { ... } }
-model Counsellor {
-  id        String   @id @default(cuid())
-  slug      String   @unique
-  name      String
-  photo     String?
-  published Boolean  @default(true)
-  onDesk    Boolean  @default(true)
-  // Private: where new-lead alerts go (normalized 628…). Never sent to the public site.
-  whatsapp  String?
-  sortOrder Int      @default(0)
-  content   Json
-  leads     Lead[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([published, sortOrder])
-  @@map("counsellor")
-}
-
-// `content`: { "id": { role, bio, subjects[], education[], certifications[], experience, results }, "en": { ... } }
-model Tutor {
-  id        String   @id @default(cuid())
-  slug      String   @unique
-  name      String
-  photo     String?
-  published Boolean  @default(true)
-  featured  Boolean  @default(false)
-  sortOrder Int      @default(0)
-  // Program slugs this tutor teaches.
-  programs  String[] @default([])
-  languages String[] @default([])
-  content   Json
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([published, sortOrder])
-  @@map("tutor")
 }
 
 // Sponsored placements. See docs/sponsorship.md for slots and creative specs.
@@ -374,9 +342,9 @@ enum LeadOrigin {
 // One row per WhatsApp number per week; a repeat submission updates the row (see src/lib/leads/store.ts).
 model Lead {
   // A UUID, because the browser holds it between the two form steps.
-  id               String      @id @default(uuid())
+  id               String     @id @default(uuid())
   locale           Locale
-  origin           LeadOrigin  @default(contact)
+  origin           LeadOrigin @default(contact)
   name             String
   // Normalized to 628…
   whatsapp         String
@@ -396,24 +364,14 @@ model Lead {
   device           String?
   // Salted hash, for rate limiting only; the raw IP is never stored.
   ipHash           String?
-  submissions      Int         @default(1)
-  // Assignment, done in the CMS. Reassigning resets the notification fields.
-  counsellorId     String?
-  counsellor       Counsellor? @relation(fields: [counsellorId], references: [id], onDelete: SetNull)
-  assignedAt       DateTime?
-  assignedById     String?
-  assignedBy       User?       @relation(fields: [assignedById], references: [id], onDelete: SetNull)
-  // The counsellor's WhatsApp alert: when it was sent, or why it was not.
-  notifiedAt       DateTime?
-  notifyError      String?
-  createdAt        DateTime    @default(now())
-  updatedAt        DateTime    @updatedAt
+  submissions      Int        @default(1)
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
   // Set when the optional webhook (LEAD_WEBHOOK_URL) accepted the latest version.
   deliveredAt      DateTime?
 
   @@index([createdAt])
   @@index([whatsapp, createdAt])
   @@index([ipHash, createdAt])
-  @@index([counsellorId, createdAt])
   @@map("lead")
 }

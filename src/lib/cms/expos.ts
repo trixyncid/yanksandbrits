@@ -19,10 +19,10 @@ export async function saveExpo(raw: ExpoInput): Promise<ExpoSaveResult> {
   const data = { ...rest, city: rest.city || "Medan", startsAt: startsAt ? new Date(startsAt) : null, endsAt: endsAt ? new Date(endsAt) : null };
 
   const clash = await db.expo.findFirst({ where: { slug: data.slug, ...(id ? { NOT: { id } } : {}) }, select: { id: true } });
-  if (clash) return { ok: false, message: "Another expo already uses this slug.", fieldErrors: { slug: "Slug is taken" } };
+  if (clash) return { ok: false, message: "Another expo already uses this web address. Try a different one.", fieldErrors: { slug: "This web address is already used" } };
 
   if (id) {
-    if (!(await db.expo.findUnique({ where: { id }, select: { id: true } }))) return { ok: false, message: "This expo no longer exists." };
+    if (!(await db.expo.findUnique({ where: { id }, select: { id: true } }))) return { ok: false, message: "This expo has been deleted. Refresh the page to see the latest list." };
     const saved = await db.expo.update({ where: { id }, data, select: { id: true, updatedAt: true } });
     return { ok: true, id: saved.id, updatedAt: saved.updatedAt.toISOString() };
   }
@@ -32,9 +32,9 @@ export async function saveExpo(raw: ExpoInput): Promise<ExpoSaveResult> {
 }
 
 export async function deleteExpo(user: CmsUser, id: string) {
-  if (user.role !== "admin") return { ok: false as const, message: "Only an admin can delete an expo. Hide it instead." };
+  if (user.role !== "admin") return { ok: false as const, message: "Only an admin can delete an expo. You can hide it instead." };
   const deleted = await db.expo.deleteMany({ where: { id } });
-  return deleted.count ? { ok: true as const } : { ok: false as const, message: "This expo no longer exists." };
+  return deleted.count ? { ok: true as const } : { ok: false as const, message: "This expo has been deleted. Refresh the page to see the latest list." };
 }
 
 // Swaps with the neighbour, then renumbers so gaps never build up.

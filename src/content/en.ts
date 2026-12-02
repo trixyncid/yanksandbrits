@@ -15,14 +15,6 @@ export const en: Bundle = {
       title: "University applications",
       description: "Help with shortlisting, documents, essays, submissions, scholarships, and visas from Medan.",
     },
-    counselling: {
-      title: "Education counsellors",
-      description: "Counsellors review mocks, attendance, and targets, then adjust the study plan.",
-    },
-    tutors: {
-      title: "Tutors educated abroad",
-      description: "Learn with tutors who graduated from universities overseas and bring industry experience into class for parents and students planning study abroad.",
-    },
     expo: {
       title: "Education expo in Medan",
       description: "Meet study-abroad pathways in Medan: campuses, visas, and next steps for parents comparing options and students choosing a plan.",
@@ -61,7 +53,6 @@ export const en: Bundle = {
     programs: "Programs",
     studyAbroad: "Study abroad",
     counselling: "Counsellors",
-    tutors: "Tutors",
     expo: "Expo",
     articles: "Articles",
     about: "About",
@@ -241,9 +232,6 @@ export const en: Bundle = {
       { title: "Adjust", body: "If progress slows, the study plan changes before the target quietly slips." },
       { title: "Apply", body: "When the profile is ready, the counsellor helps shortlist universities and prepare the application." },
     ],
-    checksTitle: "What counsellors check",
-    checks: ["Mock tests", "Attendance", "Practice scores", "One-to-one check-ins", "Updates for parents"],
-    link: "How counselling works",
   },
   services: {
     eyebrow: "Services",
@@ -308,12 +296,6 @@ export const en: Bundle = {
     ],
   },
   previews: {
-    tutors: {
-      title: "Tutors who have studied and worked abroad",
-      body: "Learn with tutors who graduated from universities overseas and bring real industry experience into class — so parents see a serious path, and students practise for the score and the campus ahead.",
-      empty: "Ask which tutor fits your target score and intake.",
-      link: "Meet the tutors",
-    },
     stories: {
       title: "Student stories",
       body: "A story appears only when the student agrees to the name, photo, and result.",
@@ -396,18 +378,31 @@ export const en: Bundle = {
       relatedProgram: null,
     },
   ],
+  trustStrip: "Exam prep and study-abroad pathways for",
+  aboutCard: {
+    from: "Here",
+    fromLabel: "Where you are now",
+    via: "Your plan starts here",
+    to: "There",
+    toLabel: "The campus you want",
+    bookTitle: "Book a free consultation",
+    bookChecks: ["Tell us your target", "Get a program and score plan", "Understand your options abroad", "Leave with clear next steps"],
+    bookCta: "Book free consultation",
+  },
   finalCta: {
     title: "Tell us the target. We reply with the next step.",
-    body: "The form is short. A name, a WhatsApp number, and a program are enough to start.",
+    body: "The form is short. A name and a WhatsApp number are enough to start, and a counsellor helps you pick the program.",
     reassurance: "Free, no obligation. Reply within 1 business day.",
   },
   form: {
     title: "Free consultation",
     name: "Full name",
     whatsapp: "WhatsApp number",
-    programs: "Programs of interest",
+    programs: "Programs of interest (optional)",
+    programsHint: "Not sure yet? Leave this blank and a counsellor will help you choose.",
     consent: "I agree that these details can be used to contact me, as described in the privacy policy.",
     submit: "Send request",
+    sending: "Sending…",
     skip: "Skip for now",
     submitWhatsapp: "Send and open WhatsApp",
     successTitle: "Thank you, {name}!",
@@ -434,7 +429,7 @@ export const en: Bundle = {
     generalText: "Hello, I would like a free consultation.",
     popupEyebrow: "Chat with admissions",
     popupTitle: "One quick step, then WhatsApp",
-    popupBody: "Leave your name and number and we will open WhatsApp for you, with your message ready. A counsellor also follows up within one business day, so your request is never lost in the chat.",
+    popupBody: "Leave your name and number and we open WhatsApp with your message ready. A counsellor also follows up within one business day.",
     popupSkip: "Skip the form and open WhatsApp",
   },
   consent: {
@@ -480,25 +475,6 @@ export const en: Bundle = {
     closingCta: "Back to the form",
     closingVisit: "Find a branch",
   },
-  counsellingPage: {
-    eyebrow: "Counsellors",
-    title: "Someone keeps the plan moving.",
-    body: "Students stall when nobody reviews progress. The counsellor does that, alongside the tutor who teaches.",
-    blocks: [
-      { heading: "Not just a group chat", body: "Check-ins look at mocks, attendance, and what is in the way, then the plan changes." },
-      { heading: "Parents hear how it is going", body: "When parents are paying, they get an agreed summary. Not a daily report that gets in the way." },
-    ],
-  },
-  counsellorsIntro: {
-    eyebrow: "The desk",
-    title: "Counsellors on the floor today",
-    body: "Each student is paired with a counsellor who reviews mocks, attendance, and the next intake date.",
-    ask: "Ask this counsellor",
-    specialisationsLabel: "Focus",
-    countriesLabel: "Countries",
-    statusActive: "On desk",
-    statusAway: "Away",
-  },
   studyAbroad: {
     eyebrow: "Study abroad",
     title: "University applications, from Medan.",
@@ -521,11 +497,6 @@ export const en: Bundle = {
     ],
     nextTitle: "Your story could start with one conversation.",
     nextBody: "A free consultation looks at where you are now and the score or campus you want next.",
-  },
-  tutorsPage: {
-    eyebrow: "Tutors",
-    title: "Abroad-educated tutors with industry experience.",
-    body: "The tutors who teach here graduated from universities overseas and bring workplace experience into every class — so parents know the guidance is grounded, and students practise for the score and the campus they are aiming for.",
   },
   expoPage: {
     eyebrow: "Expo",

@@ -82,9 +82,9 @@ describe("cms validation", () => {
 });
 
 describe("programs", () => {
-  test("bundled fallback covers every program with modules and an image", async () => {
-    const { fallbackPrograms } = await import("../../src/lib/programs/fallback");
-    const programs = fallbackPrograms("en");
+  test("seed data covers every program with modules and an image", async () => {
+    const { bundledPrograms } = await import("../../src/lib/programs/fallback");
+    const programs = bundledPrograms("en");
     expect(programs.map((program) => program.slug)).toEqual(["ielts", "toefl", "computer-science", "hsk"]);
     for (const program of programs) {
       expect(program.syllabus.length).toBeGreaterThan(0);
@@ -106,24 +106,6 @@ describe("programs", () => {
   });
 });
 
-describe("people", () => {
-  test("counsellor input needs both languages and a site photo", async () => {
-    const { counsellorInputSchema } = await import("../../src/lib/cms/validation");
-    const text = { role: "Education counsellor", bio: "", specialisations: ["IELTS"], countries: ["United Kingdom"] };
-    const base = { id: null, slug: "ayu", name: "Ayu", photo: "/media/cm0samplephoto0000000000", published: true, onDesk: true, content: { en: text } };
-    expect(counsellorInputSchema.safeParse(base).success).toBe(true);
-    // The private WhatsApp number is optional, normalized, and checked.
-    expect(counsellorInputSchema.parse({ ...base, whatsapp: "0812 3456 7890" }).whatsapp).toBe("6281234567890");
-    expect(counsellorInputSchema.parse({ ...base, whatsapp: "" }).whatsapp).toBeNull();
-    expect(counsellorInputSchema.safeParse({ ...base, whatsapp: "12345" }).success).toBe(false);
-    // English is required; Bahasa-only text (from before the site went English only) is not enough.
-    expect(counsellorInputSchema.safeParse({ ...base, content: { id: text } }).success).toBe(false);
-    // Older records that still hold Bahasa text alongside English stay valid.
-    expect(counsellorInputSchema.safeParse({ ...base, content: { id: text, en: text } }).success).toBe(true);
-    expect(counsellorInputSchema.safeParse({ ...base, photo: "https://example.com/a.jpg" }).success).toBe(false);
-  });
-});
-
 describe("temporary passwords", () => {
   test("are long, readable, and different each time", async () => {
     const { mock } = await import("bun:test");
@@ -135,5 +117,33 @@ describe("temporary passwords", () => {
       expect(password).toMatch(/^[A-HJ-NP-Za-km-z2-9]{4}(-[A-HJ-NP-Za-km-z2-9]{4}){3}$/);
       expect(password).not.toMatch(/[01OlI]/);
     }
+  });
+});
+
+describe("homepage content", () => {
+  test("the starting content passes the editor's rules, so the seed never stores something the editor rejects", async () => {
+    const { defaultHomeContent } = await import("../../src/lib/home/defaults");
+    const { homeContentSchema } = await import("../../src/lib/home/schema");
+    const result = homeContentSchema.safeParse(defaultHomeContent());
+    expect(result.success ? [] : result.error.issues.map((issue) => issue.path.join("."))).toEqual([]);
+  });
+
+  test("a homepage stored before the about, services, and closing sections is rejected until the seed fills them", async () => {
+    const { defaultHomeContent } = await import("../../src/lib/home/defaults");
+    const { homeContentSchema } = await import("../../src/lib/home/schema");
+    const { about, services, close, promises, ...older } = defaultHomeContent();
+    expect([about, services, close, promises].every(Boolean)).toBe(true);
+    expect(homeContentSchema.safeParse(older).success).toBe(false);
+  });
+});
+
+describe("friendly field errors", () => {
+  test("replaces zod's built-in wording and keeps custom messages", async () => {
+    const { z } = await import("zod");
+    const { fieldErrors } = await import("@/lib/cms/validation");
+    const schema = z.object({ title: z.string().max(5), name: z.string().min(1, "Name is required"), tags: z.array(z.string()).max(1) });
+    const result = schema.safeParse({ title: "too long", name: "", tags: ["a", "b"] });
+    expect(result.success).toBe(false);
+    expect(fieldErrors(result.error!.issues)).toEqual({ title: "Keep it to 5 characters or fewer", name: "Name is required", tags: "Add no more than 1" });
   });
 });

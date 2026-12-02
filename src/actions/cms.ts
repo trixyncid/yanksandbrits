@@ -14,15 +14,6 @@ import {
 import type { ArticleInput, ProgramInput } from "@/lib/cms/validation";
 import { programsTag } from "@/lib/programs";
 import { deleteAd as removeAd, saveAd as storeAd, type AdSaveResult } from "@/lib/cms/ads";
-import {
-  deletePerson,
-  movePerson,
-  saveCounsellor as storeCounsellor,
-  saveTutor as storeTutor,
-  type PersonSaveResult,
-} from "@/lib/cms/people";
-import type { CounsellorInput, TutorInput } from "@/lib/cms/validation";
-import { counsellorsTag, tutorsTag } from "@/lib/people";
 import { adsTag } from "@/lib/sponsors";
 import type { AdInput } from "@/lib/sponsors/schema";
 import { articlesTag } from "@/lib/articles";
@@ -37,7 +28,6 @@ import { deleteFaq, moveFaq, saveFaq, type FaqSaveResult } from "@/lib/cms/faqs"
 import { deleteStory, moveStory, saveStory, type StorySaveResult } from "@/lib/cms/stories";
 import { faqsTag } from "@/lib/faqs";
 import { deleteLead } from "@/lib/cms/leads";
-import { assignLeads, resendLeadAlert, type AssignResult } from "@/lib/leads/assign";
 import type { FaqInput } from "@/lib/faqs/schema";
 import { storiesTag } from "@/lib/stories";
 import type { StoryInput } from "@/lib/stories/schema";
@@ -102,38 +92,6 @@ export async function moveProgram(id: string, direction: "up" | "down") {
     updateTag(programsTag);
     refresh();
   }
-  return result;
-}
-
-const personTags = { counsellor: counsellorsTag, tutor: tutorsTag } as const;
-
-export async function saveCounsellor(input: CounsellorInput): Promise<PersonSaveResult> {
-  await requireUser();
-  const result = await storeCounsellor(input);
-  if (result.ok) updateTag(counsellorsTag);
-  return result;
-}
-
-export async function saveTutor(input: TutorInput): Promise<PersonSaveResult> {
-  await requireUser();
-  const result = await storeTutor(input);
-  if (result.ok) updateTag(tutorsTag);
-  return result;
-}
-
-export async function deletePersonAction(kind: "counsellor" | "tutor", id: string) {
-  const user = await requireUser();
-  const result = await deletePerson(user, kind, id);
-  if (!result.ok) return result;
-  updateTag(personTags[kind]);
-  redirect(kind === "counsellor" ? "/admin/counsellors" : "/admin/tutors");
-}
-
-export async function movePersonAction(kind: "counsellor" | "tutor", id: string, direction: "up" | "down") {
-  await requireUser();
-  const result = await movePerson(kind, id, direction);
-  updateTag(personTags[kind]);
-  refresh();
   return result;
 }
 
@@ -260,18 +218,4 @@ export async function deleteLeadAction(id: string) {
   if (!result.ok) return result;
   console.info("[leads] Deleted", { id, by: user.email });
   redirect("/admin/leads");
-}
-
-export async function assignLeadsAction(ids: string[], counsellorId: string | null): Promise<AssignResult> {
-  const user = await requireUser();
-  const result = await assignLeads(user, ids, counsellorId);
-  if (result.ok) refresh();
-  return result;
-}
-
-export async function resendLeadAlertAction(id: string) {
-  const user = await requireUser();
-  const result = await resendLeadAlert(user, id);
-  if (result.ok) refresh();
-  return result;
 }

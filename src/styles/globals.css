@@ -4,27 +4,27 @@
   /* Logo mix: mark #253CA1 (primary), wordmark #929499 (secondary) */
   --brand: #253ca1;
   --brand-deep: #1a2b78;
-  --header: #2a2d34;
+  /* Editorial palette: warm paper, near-black ink, hairline rules, logo blue as the only accent. */
+  --header: #1c1e25;
   --brand-foreground: #ffffff;
   --accent: #253ca1;
   --accent-foreground: #ffffff;
-  --accent-soft: #e9ecf5;
-  --logo: #929499;
-  --logo-soft: #eceeef;
-  --surface: #f4f5f7;
+  --accent-soft: #e9ecf6;
+  --logo: #8f8d88;
+  --logo-soft: #ebe6dc;
+  --surface: #f7f4ee;
   --surface-muted: #ffffff;
-  --ink: #1c1e26;
-  --ink-muted: #5c5f69;
-  --line: #e3e5e9;
+  --sand: #efe9df;
+  --ink: #191b22;
+  --ink-muted: #5a5c63;
+  --line: #ddd6ca;
   --success: #166534;
   --warning: #92400e;
   --danger: #991b1b;
   --header-h: 4rem;
-  --bar-h: 4.5rem;
-  --shadow: 0 18px 50px rgb(42 45 52 / 0.1);
-  --radius: 1.75rem;
+  --shadow: 0 1px 2px rgb(25 27 34 / 0.04), 0 12px 32px rgb(25 27 34 / 0.06);
+  --radius: 0.75rem;
   --z-header: 40;
-  --z-bar: 45;
   --z-float: 46;
   --z-banner: 50;
   --z-modal: 60;
@@ -58,6 +58,7 @@
   --color-accent-soft: var(--accent-soft);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
+  --color-sand: var(--sand);
   --color-ink: var(--ink);
   --color-muted: var(--ink-muted);
   --color-line: var(--line);
@@ -65,7 +66,7 @@
   --color-warning: var(--warning);
   --color-danger: var(--danger);
   --font-sans: var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-source-serif), Georgia, "Times New Roman", serif;
+  --font-display: var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
   --color-cms-ink: var(--cms-ink);
   --color-cms-navy: var(--cms-navy);
   --color-cms-navy-2: var(--cms-navy-2);
@@ -98,16 +99,50 @@ body {
   overflow-x: clip;
 }
 
-h1,
-h2,
-h3 {
+/* Bold, tight sans headings; the CMS keeps its own heading style. */
+body.cms :is(h1, h2, h3) {
   font-family: var(--font-sans);
   font-weight: 600;
   letter-spacing: -0.03em;
 }
 
+body:not(.cms) :is(h1, h2) {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+body:not(.cms) h3:not(.font-display) {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
 .font-display {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* SaaS-style backdrops: a faint grid that fades out, and a soft logo-blue glow. */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(37 60 161 / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(37 60 161 / 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 40%, transparent 100%);
+}
+
+.bg-grid-light {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.08) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 100%);
+}
+
+.bg-glow {
+  background: radial-gradient(closest-side, rgb(37 60 161 / 0.16), transparent);
 }
 
 ::selection {
@@ -268,10 +303,4 @@ h3 {
   }
 }
 
-/* The header floats over the page (see sticky-header.tsx). The first block keeps its background
-   under the header but starts its content below it. Blocks marked data-own-nav-space pad themselves. */
-main > :nth-child(1 of :not(script)):not([data-own-nav-space])::before {
-  content: "";
-  display: block;
-  height: var(--header-h);
-}
+

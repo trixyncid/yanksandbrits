@@ -18,7 +18,7 @@ export async function saveFaq(raw: FaqInput): Promise<FaqSaveResult> {
   const { id, ...data } = parsed.data;
 
   if (id) {
-    if (!(await db.faq.findUnique({ where: { id }, select: { id: true } }))) return { ok: false, message: "This question no longer exists." };
+    if (!(await db.faq.findUnique({ where: { id }, select: { id: true } }))) return { ok: false, message: "This question has been deleted. Refresh the page to see the latest list." };
     const saved = await db.faq.update({ where: { id }, data, select: { id: true, updatedAt: true } });
     return { ok: true, id: saved.id, updatedAt: saved.updatedAt.toISOString() };
   }
@@ -28,9 +28,9 @@ export async function saveFaq(raw: FaqInput): Promise<FaqSaveResult> {
 }
 
 export async function deleteFaq(user: CmsUser, id: string) {
-  if (user.role !== "admin") return { ok: false as const, message: "Only an admin can delete a question. Hide it instead." };
+  if (user.role !== "admin") return { ok: false as const, message: "Only an admin can delete a question. You can hide it instead." };
   const deleted = await db.faq.deleteMany({ where: { id } });
-  return deleted.count ? { ok: true as const } : { ok: false as const, message: "This question no longer exists." };
+  return deleted.count ? { ok: true as const } : { ok: false as const, message: "This question has been deleted. Refresh the page to see the latest list." };
 }
 
 // Swaps with the neighbour, then renumbers so gaps never build up.

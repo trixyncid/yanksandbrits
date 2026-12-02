@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArticleEditor } from "@/components/admin/editor/article-editor";
 import { requireUser } from "@/lib/auth/session";
+import { listSiteImages } from "@/lib/cms/programs";
 import { getArticleForEdit, getCategories } from "@/lib/cms/articles";
 import type { DocNode } from "@/lib/cms/document";
 
@@ -13,7 +14,7 @@ export const instant = false;
 export default async function EditArticlePage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
   const { id } = await params;
-  const [article, categories] = await Promise.all([getArticleForEdit(id), getCategories()]);
+  const [article, categories, images] = await Promise.all([getArticleForEdit(id), getCategories(), listSiteImages()]);
   if (!article) notFound();
 
   return (
@@ -21,6 +22,7 @@ export default async function EditArticlePage({ params }: { params: Promise<{ id
       // A fresh editor per article, so client state never leaks between two records.
       key={article.id}
       categories={categories}
+      images={images}
       canDelete={user.role === "admin" || article.authorId === user.id}
       initial={{
         id: article.id,

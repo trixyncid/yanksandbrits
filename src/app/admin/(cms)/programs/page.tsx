@@ -25,7 +25,7 @@ export default async function ProgramsPage() {
       <PageHeader
         eyebrow="Catalog"
         title="Programs"
-        description="The order here is the order in the site menu, the program list, and the footer."
+        description="The courses you offer. They appear on the website in the same order as this list: in the menu, on the Programs page, and in the footer."
         actions={
           <Link href="/admin/programs/new" className={primaryAction}>
             <FilePlus2 className="size-4" aria-hidden="true" />
@@ -39,8 +39,11 @@ export default async function ProgramsPage() {
           <div className="px-6 py-16 text-center">
             <p className="font-semibold">No programs yet</p>
             <p className="mx-auto mt-1 max-w-[46ch] text-sm leading-6 text-cms-ink/60">
-              Until the CMS has programs, the site shows the bundled copy. Run <code className="rounded bg-cms-field px-1">bun run db:seed</code> to import it here.
+              Your website has no programs to show yet. Add your first one, such as IELTS preparation, so visitors can find it.
             </p>
+            <Link href="/admin/programs/new" className={cn(primaryAction, "mt-5")}>
+              Add a program
+            </Link>
           </div>
         </section>
       ) : (
@@ -50,7 +53,7 @@ export default async function ProgramsPage() {
             <span className="tabular-nums">{programs.filter((program) => program.published).length}</span> live
           </p>
           {/* Scrolls sideways on narrow screens; the actions menu renders in a portal, so it is never clipped. */}
-          <div className="overflow-x-auto pb-2">
+          <div className="relative overflow-x-auto pb-2">
             <table className="w-full min-w-[46rem] border-separate border-spacing-0">
               <thead>
                 <tr className="[&>th]:border-b [&>th]:border-cms-gray-25">

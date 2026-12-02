@@ -226,7 +226,7 @@ function ImagePanel({ editor, onClose }: { editor: Editor; onClose: () => void }
   function apply(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!isSafeImageSrc(src.trim())) {
-      setError("Use an https:// image URL or a site path like /images/photo.jpg.");
+      setError("Use a link to the image that starts with https://.");
       return;
     }
     editor.chain().focus().setImage({ src: src.trim(), alt: alt.trim() }).run();
@@ -247,7 +247,7 @@ function ImagePanel({ editor, onClose }: { editor: Editor; onClose: () => void }
           setError(null);
         }}
         onKeyDown={(event) => event.key === "Escape" && onClose()}
-        placeholder="Image URL"
+        placeholder="Image link"
         aria-invalid={Boolean(error)}
         className={cn(controlClass, "min-w-0 flex-[2] py-1.5")}
       />
@@ -258,7 +258,7 @@ function ImagePanel({ editor, onClose }: { editor: Editor; onClose: () => void }
         id="image-alt"
         value={alt}
         onChange={(event) => setAlt(event.target.value)}
-        placeholder="Alt text (describe the image)"
+        placeholder="Image description (for people who can't see it)"
         className={cn(controlClass, "min-w-0 flex-[2] py-1.5")}
       />
       <button type="submit" className={cn(smallButton, "bg-cms-blue text-white hover:bg-cms-blue-deep")}>

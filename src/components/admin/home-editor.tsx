@@ -18,11 +18,14 @@ const sections = [
   { id: "cards", label: "Cards under the banner" },
   { id: "programs", label: "Programs" },
   { id: "why", label: "Why us" },
+  { id: "about", label: "About card" },
   { id: "figures", label: "Key figures" },
+  { id: "services", label: "Services" },
   { id: "process", label: "Process" },
   { id: "testimonials", label: "Testimonials" },
-  { id: "previews", label: "Tutors & Expo" },
+  { id: "previews", label: "Expo" },
   { id: "articles", label: "Articles" },
+  { id: "close", label: "Closing panel" },
 ] as const;
 
 /** One text input with a live character count. */
@@ -57,6 +60,13 @@ function tidy(content: HomeContent): HomeContent {
   return {
     ...content,
     why: { ...content.why, highlights: clean(content.why.highlights) },
+    promises: clean(content.promises),
+    about: {
+      ...content.about,
+      bookChecks: clean(content.about.bookChecks),
+      steps: content.about.steps.filter((step) => step.heading.trim() || step.body.trim()),
+    },
+    services: { ...content.services, items: content.services.items.filter((item) => item.heading.trim() || item.body.trim()) },
     figures: { ...content.figures, items: content.figures.items.filter((item) => item.value.trim() || item.label.trim()) },
     journey: {
       ...content.journey,
@@ -106,10 +116,10 @@ export function HomeEditor({ initial, updatedAt: savedAt, images }: { initial: H
     }
   };
 
-  const { hero, features, programs, why, figures, journey, testimonials, previews, articles } = content;
+  const { hero, features, programs, why, figures, journey, testimonials, previews, articles, about, services, close } = content;
 
   return (
-    <div onKeyDown={onKeyDown} className="max-w-[90rem]">
+    <div onKeyDown={onKeyDown} className="mx-auto max-w-[100rem]">
       <SaveBar status={{ label: "Homepage", tone: "brand" }} pending={pending} dirty={dirty} saved={Boolean(updatedAt)}>
         <a href="/" target="_blank" rel="noreferrer" className={secondaryAction}>
           <ExternalLink className="size-4" aria-hidden="true" />
@@ -121,10 +131,10 @@ export function HomeEditor({ initial, updatedAt: savedAt, images }: { initial: H
         </button>
       </SaveBar>
 
-      <div className="grid gap-6 xl:grid-cols-[13rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[13rem_minmax(0,1fr)]">
         {/* Section index: the page is long, so editors can jump straight to a part of it. */}
         <nav aria-label="Homepage sections" className="hidden xl:block">
-          <ol className="sticky top-[calc(var(--cms-top)+5.5rem)] grid gap-0.5">
+          <ol className="sticky top-[calc(var(--cms-top)+5.5rem)] grid grid-cols-1 gap-0.5">
             {sections.map((section, index) => (
               <li key={section.id}>
                 <a href={`#${section.id}`} className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-cms-ink/70 transition-colors hover:bg-white hover:text-cms-ink">
@@ -136,31 +146,39 @@ export function HomeEditor({ initial, updatedAt: savedAt, images }: { initial: H
           </ol>
         </nav>
 
-        <div className="grid min-w-0 content-start gap-6">
+        <div className="grid grid-cols-1 min-w-0 content-start gap-6">
           <Anchor id="banner">
             <Card title="Banner" description="The first thing visitors see. Sponsored slides from Ads rotate after this one.">
+              <Text id="hero.eyebrow" label="Label above the headline" hint="Optional. Also shown on the about card, e.g. your city." value={hero.eyebrow} max={60} errors={errors} onChange={(eyebrow) => set("hero", { eyebrow })} />
               <Text id="hero.title" label="Headline" value={hero.title} max={120} errors={errors} onChange={(title) => set("hero", { title })} />
               <Text id="hero.highlight" label="Underlined words" hint="Optional. Words from the headline that get the hand-drawn underline." value={hero.highlight} max={60} errors={errors} onChange={(highlight) => set("hero", { highlight })} />
               <Text id="hero.body" label="Text" multiline value={hero.body} max={320} errors={errors} onChange={(body) => set("hero", { body })} />
               <Text id="hero.cta" label="Button text" hint="Opens the consultation form." value={hero.cta} max={40} errors={errors} onChange={(cta) => set("hero", { cta })} />
-              <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                 <MediaPicker id="hero.image" label="Photo" spec="16:9, at least 1920 wide. Keep the left side calm: the text sits there." ratio={16 / 9} minWidth={1920} value={hero.image} onChange={(image) => set("hero", { image })} siteImages={images} error={errors["hero.image"]} />
                 <Text id="hero.imageAlt" label="Photo description" hint="For screen readers. Leave empty if the photo is decoration." multiline value={hero.imageAlt} max={160} errors={errors} onChange={(imageAlt) => set("hero", { imageAlt })} />
               </div>
+              <Field id="promises" label="Promises" hint="Short reassurances. The first two sit under the banner button, the second under the booking card, and all of them close the page. Up to 3." error={errors.promises}>
+                <ListEditor
+                  items={content.promises}
+                  max={3}
+                  addLabel="Add a promise"
+                  empty=""
+                  onChange={(promises) => {
+                    setContent((current) => ({ ...current, promises }));
+                    setDirty(true);
+                  }}
+                  render={(value, onValue, index) => <Input aria-label={`Promise ${index + 1}`} maxLength={60} value={value} onChange={(event) => onValue(event.target.value)} aria-invalid={Boolean(errors[`promises.${index}`])} />}
+                />
+              </Field>
             </Card>
           </Anchor>
 
           <Anchor id="cards">
-            <Card title="Cards under the banner" description="Short cards that overlap the bottom of the banner, each linking to its page.">
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="grid gap-4 rounded-2xl border border-cms-gray-25 p-4">
-                  <Text id="features.programs.title" label="Programs card title" value={features.programs.title} max={60} errors={errors} onChange={(title) => set("features", { programs: { ...features.programs, title } })} />
-                  <Text id="features.programs.body" label="Programs card text" multiline value={features.programs.body} max={220} errors={errors} onChange={(body) => set("features", { programs: { ...features.programs, body } })} />
-                </div>
-                <div className="grid gap-4 rounded-2xl border border-cms-gray-25 p-4">
-                  <Text id="features.counsellors.title" label="Counsellors card title" value={features.counsellors.title} max={60} errors={errors} onChange={(title) => set("features", { counsellors: { ...features.counsellors, title } })} />
-                  <Text id="features.counsellors.body" label="Counsellors card text" multiline value={features.counsellors.body} max={220} errors={errors} onChange={(body) => set("features", { counsellors: { ...features.counsellors, body } })} />
-                </div>
+            <Card title="Cards under the banner" description="Short cards under the banner, each linking to its page. The row shows only when the Study abroad card is switched on, since a lone Programs card would repeat the Programs section below it.">
+              <div className="grid gap-4 rounded-2xl border border-cms-gray-25 p-4">
+                <Text id="features.programs.title" label="Programs card title" value={features.programs.title} max={60} errors={errors} onChange={(title) => set("features", { programs: { ...features.programs, title } })} />
+                <Text id="features.programs.body" label="Programs card text" multiline value={features.programs.body} max={220} errors={errors} onChange={(body) => set("features", { programs: { ...features.programs, body } })} />
               </div>
               <details className="rounded-2xl border border-cms-gray-25 p-4">
                 <summary className="cursor-pointer text-sm font-semibold">Study abroad card (hidden on the site for now)</summary>
@@ -174,12 +192,12 @@ export function HomeEditor({ initial, updatedAt: savedAt, images }: { initial: H
           </Anchor>
 
           <Anchor id="programs">
-            <Card title="Programs" description="The heading above the program cards. The cards themselves come from Programs.">
+            <Card title="Programs" description="The heading above the program cards, here and at the top of the Programs page. The cards themselves come from Programs.">
               <Text id="programs.eyebrow" label="Label" value={programs.eyebrow} max={40} errors={errors} onChange={(eyebrow) => set("programs", { eyebrow })} />
               <Text id="programs.title" label="Title" value={programs.title} max={120} errors={errors} onChange={(title) => set("programs", { title })} />
               <Text id="programs.body" label="Text" multiline value={programs.body} max={320} errors={errors} onChange={(body) => set("programs", { body })} />
               <Text id="programs.see" label="Card button label" hint="Read by screen readers on each card's arrow button." value={programs.see} max={40} errors={errors} onChange={(see) => set("programs", { see })} />
-              <Link href="/admin/programs" className="text-sm font-semibold text-cms-blue hover:underline">
+              <Link href="/admin/programs" className="inline-flex min-h-6 items-center py-1 text-sm font-semibold text-cms-blue hover:underline">
                 Edit the programs →
               </Link>
             </Card>
@@ -212,6 +230,50 @@ export function HomeEditor({ initial, updatedAt: savedAt, images }: { initial: H
             </Card>
           </Anchor>
 
+          <Anchor id="about">
+            <Card title="About card" description="Under Why us: a here-to-there card, the tilted booking card beside it, and up to three steps below.">
+              <div className="grid gap-4 rounded-2xl border border-cms-gray-25 p-4 sm:grid-cols-2">
+                <Text id="about.from" label="From" value={about.from} max={20} errors={errors} onChange={(from) => set("about", { from })} />
+                <Text id="about.to" label="To" value={about.to} max={20} errors={errors} onChange={(to) => set("about", { to })} />
+                <Text id="about.fromLabel" label="Under “From”" value={about.fromLabel} max={40} errors={errors} onChange={(fromLabel) => set("about", { fromLabel })} />
+                <Text id="about.toLabel" label="Under “To”" value={about.toLabel} max={40} errors={errors} onChange={(toLabel) => set("about", { toLabel })} />
+                <div className="sm:col-span-2">
+                  <Text id="about.via" label="Under the plane" hint="Hidden on phones." value={about.via} max={40} errors={errors} onChange={(via) => set("about", { via })} />
+                </div>
+              </div>
+              <div className="grid gap-4 rounded-2xl border border-cms-gray-25 p-4">
+                <Text id="about.bookTitle" label="Booking card title" value={about.bookTitle} max={60} errors={errors} onChange={(bookTitle) => set("about", { bookTitle })} />
+                <Field id="about.bookChecks" label="Checklist" hint="Up to 5." error={errors["about.bookChecks"]}>
+                  <ListEditor
+                    items={about.bookChecks}
+                    max={5}
+                    addLabel="Add a point"
+                    empty=""
+                    onChange={(bookChecks) => set("about", { bookChecks })}
+                    render={(value, onValue, index) => <Input aria-label={`Checklist point ${index + 1}`} maxLength={60} value={value} onChange={(event) => onValue(event.target.value)} />}
+                  />
+                </Field>
+                <Text id="about.bookCta" label="Booking button text" hint="Opens the consultation form." value={about.bookCta} max={40} errors={errors} onChange={(bookCta) => set("about", { bookCta })} />
+              </div>
+              <Field id="about.steps" label="Steps" hint="What happens after someone books. Up to 3; hidden when empty." error={errors["about.steps"]}>
+                <ListEditor
+                  items={about.steps}
+                  max={3}
+                  numbered
+                  addLabel="Add a step"
+                  empty={{ heading: "", body: "" }}
+                  onChange={(steps) => set("about", { steps })}
+                  render={(value, onValue, index) => (
+                    <div className="grid gap-2">
+                      <Input aria-label={`Step ${index + 1} heading`} placeholder="Free consultation" maxLength={60} value={value.heading} onChange={(event) => onValue({ ...value, heading: event.target.value })} aria-invalid={Boolean(errors[`about.steps.${index}.heading`])} />
+                      <Textarea aria-label={`Step ${index + 1} text`} rows={2} maxLength={220} value={value.body} onChange={(event) => onValue({ ...value, body: event.target.value })} aria-invalid={Boolean(errors[`about.steps.${index}.body`])} />
+                    </div>
+                  )}
+                />
+              </Field>
+            </Card>
+          </Anchor>
+
           <Anchor id="figures">
             <Card title="Key figures" description="The blue band of numbers. Hidden until you add one. Only publish figures you can back up.">
               <ListEditor
@@ -228,6 +290,29 @@ export function HomeEditor({ initial, updatedAt: savedAt, images }: { initial: H
                 )}
               />
               <Text id="figures.note" label="Note under the figures" hint="Optional. E.g. where the numbers come from and when they were checked." multiline value={figures.note} max={240} errors={errors} onChange={(note) => set("figures", { note })} />
+            </Card>
+          </Anchor>
+
+          <Anchor id="services">
+            <Card title="Services" description="The checklist of what you help with, beside a photo.">
+              <Text id="services.eyebrow" label="Label" value={services.eyebrow} max={40} errors={errors} onChange={(eyebrow) => set("services", { eyebrow })} />
+              <Text id="services.title" label="Title" value={services.title} max={120} errors={errors} onChange={(title) => set("services", { title })} />
+              <Text id="services.body" label="Text" multiline value={services.body} max={400} errors={errors} onChange={(body) => set("services", { body })} />
+              <Field id="services.items" label="Services" hint="Up to 8." error={errors["services.items"]}>
+                <ListEditor
+                  items={services.items}
+                  max={8}
+                  addLabel="Add a service"
+                  empty={{ heading: "", body: "" }}
+                  onChange={(items) => set("services", { items })}
+                  render={(value, onValue, index) => (
+                    <div className="grid gap-2">
+                      <Input aria-label={`Service ${index + 1} name`} placeholder="Visas" maxLength={60} value={value.heading} onChange={(event) => onValue({ ...value, heading: event.target.value })} aria-invalid={Boolean(errors[`services.items.${index}.heading`])} />
+                      <Textarea aria-label={`Service ${index + 1} text`} rows={2} maxLength={220} value={value.body} onChange={(event) => onValue({ ...value, body: event.target.value })} aria-invalid={Boolean(errors[`services.items.${index}.body`])} />
+                    </div>
+                  )}
+                />
+              </Field>
             </Card>
           </Anchor>
 
@@ -267,19 +352,19 @@ export function HomeEditor({ initial, updatedAt: savedAt, images }: { initial: H
             <Card title="Testimonials" description="The heading above the quotes. The quotes come from Testimonials; the section is hidden until one is live.">
               <Text id="testimonials.eyebrow" label="Label" value={testimonials.eyebrow} max={40} errors={errors} onChange={(eyebrow) => set("testimonials", { eyebrow })} />
               <Text id="testimonials.title" label="Title" value={testimonials.title} max={120} errors={errors} onChange={(title) => set("testimonials", { title })} />
-              <Link href="/admin/testimonials" className="text-sm font-semibold text-cms-blue hover:underline">
+              <Link href="/admin/testimonials" className="inline-flex min-h-6 items-center py-1 text-sm font-semibold text-cms-blue hover:underline">
                 Edit the testimonials →
               </Link>
             </Card>
           </Anchor>
 
           <Anchor id="previews">
-            <Card title="Tutors & Expo" description="Two cards near the end of the page that link to the Tutors and Expo pages.">
-              <div className="grid gap-4 lg:grid-cols-2">
-                {(["tutors", "expo"] as const).map((key) => {
+            <Card title="Expo" description="A card near the end of the page that links to the Expo page. Shown only while an expo is published.">
+              <div className="grid gap-4">
+                {(["expo"] as const).map((key) => {
                   const block = previews[key];
                   const setBlock = (next: Partial<typeof block>) => set("previews", { [key]: { ...block, ...next } } as Partial<HomeContent["previews"]>);
-                  const name = key === "tutors" ? "Tutors" : "Expo";
+                  const name = "Expo";
                   return (
                     <div key={key} className="grid content-start gap-4 rounded-2xl border border-cms-gray-25 p-4">
                       <MediaPicker id={`previews.${key}.image`} label={`${name} photo`} spec="Landscape, at least 1200 wide" ratio={16 / 9} minWidth={1200} value={block.image} onChange={(image) => setBlock({ image })} siteImages={images} error={errors[`previews.${key}.image`]} />
@@ -301,9 +386,16 @@ export function HomeEditor({ initial, updatedAt: savedAt, images }: { initial: H
                 <Text id="articles.more" label="Link text on each card" value={articles.more} max={30} errors={errors} onChange={(more) => set("articles", { more })} />
                 <Text id="articles.viewAll" label="Button text" hint="Goes to the Articles page." value={articles.viewAll} max={40} errors={errors} onChange={(viewAll) => set("articles", { viewAll })} />
               </div>
-              <Link href="/admin/articles" className="text-sm font-semibold text-cms-blue hover:underline">
+              <Link href="/admin/articles" className="inline-flex min-h-6 items-center py-1 text-sm font-semibold text-cms-blue hover:underline">
                 Edit the articles →
               </Link>
+            </Card>
+          </Anchor>
+
+          <Anchor id="close">
+            <Card title="Closing panel" description="The dark panel at the end of the page, with the consultation and WhatsApp buttons and the promises.">
+              <Text id="close.title" label="Title" value={close.title} max={120} errors={errors} onChange={(title) => set("close", { title })} />
+              <Text id="close.body" label="Text" multiline value={close.body} max={320} errors={errors} onChange={(body) => set("close", { body })} />
             </Card>
           </Anchor>
         </div>

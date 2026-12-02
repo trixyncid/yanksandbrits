@@ -50,7 +50,7 @@ export function TestimonialEditor({ initial, images, canDelete }: { initial: Tes
   };
 
   return (
-    <div onKeyDown={onKeyDown} className="max-w-[90rem]">
+    <div onKeyDown={onKeyDown} className="mx-auto max-w-[100rem]">
       <SaveBar status={draft.published ? { label: "Live", tone: "success" } : { label: "Hidden", tone: "muted" }} pending={pending} dirty={dirty} saved={Boolean(draft.updatedAt)}>
         <button type="button" disabled={pending} onClick={() => save(false)} className={secondaryAction}>
           {draft.published ? <EyeOff className="size-4" aria-hidden="true" /> : <Save className="size-4" aria-hidden="true" />}
@@ -62,8 +62,8 @@ export function TestimonialEditor({ initial, images, canDelete }: { initial: Tes
         </button>
       </SaveBar>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="grid min-w-0 content-start gap-6">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="grid grid-cols-1 min-w-0 content-start gap-6">
           <Card title="Testimonial" description="In the person's own words. Keep it short enough to read at a glance.">
             <p className="flex items-start gap-2.5 rounded-2xl bg-cms-blue-10 px-3.5 py-3 text-sm leading-6">
               <ShieldCheck className="mt-0.5 size-4 shrink-0 text-cms-blue" aria-hidden="true" />
@@ -83,7 +83,7 @@ export function TestimonialEditor({ initial, images, canDelete }: { initial: Tes
           </Card>
         </div>
 
-        <aside className="grid content-start gap-4">
+        <aside className="grid grid-cols-1 content-start gap-4">
           <Section title="Photo" defaultOpen>
             <MediaPicker id="photo" label="Photo (optional)" spec="4:3 or square, at least 600 wide" ratio={4 / 3} minWidth={600} aspectClass="aspect-[4/3]" value={draft.photo} onChange={(photo) => patch({ photo })} siteImages={images} error={errors.photo} />
           </Section>

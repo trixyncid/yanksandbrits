@@ -14,9 +14,9 @@ export default async function HomepagePage() {
   await requireUser();
   const [{ content, updatedAt }, images] = await Promise.all([getHomeContentForEdit(), listSiteImages()]);
   return (
-    <>
-      <PageHeader eyebrow="Content" title="Homepage" description="Every headline, paragraph, photo, and figure on the home page. Programs, testimonials, articles, and ads have their own sections." />
+    <div className="mx-auto max-w-[100rem]">
+      <PageHeader eyebrow="Content" title="Homepage" description="Edit the words and photos on your home page. Programs, testimonials, articles, and ads are managed in their own sections." />
       <HomeEditor initial={content} updatedAt={updatedAt} images={images} />
-    </>
+    </div>
   );
 }

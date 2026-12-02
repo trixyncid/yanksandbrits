@@ -27,7 +27,8 @@ export async function getHomeContent(): Promise<HomeContent> {
     return defaultHomeContent();
   } catch (error) {
     console.error("[home] Falling back to default homepage content:", error instanceof Error ? error.message : error);
-    return defaultHomeContent();
+    // Re-thrown, not returned empty: an empty result would be cached and blank the site for hours.
+    throw error;
   }
 }
 

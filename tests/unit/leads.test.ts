@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import ExcelJS from "exceljs";
 import JSZip from "jszip";
 import { channelFor } from "../../src/lib/leads/channel";
+import { filtersQuery, parseLeadFilters } from "../../src/lib/leads/filters";
 import { buildLeadsWorkbook, statuses, type ExportLead } from "../../src/lib/leads/workbook";
 import { formatWhatsapp } from "../../src/lib/validation/phone";
 
@@ -55,15 +56,12 @@ describe("leads workbook", () => {
     landingPage: "/programs/ielts",
     device: "mobile",
     submissions: 2,
-    counsellor: { name: "Ayu" },
-    assignedAt: new Date("2026-10-15T03:00:00Z"),
   };
 
   async function build(leads: ExportLead[]) {
     const buffer = await buildLeadsWorkbook({
       leads,
       programs: [{ slug: "ielts", name: "IELTS" }],
-      counsellors: ["Ayu", "Budi"],
       generatedAt: new Date("2026-10-15T05:00:00Z"),
       generatedBy: "admin@example.com",
       scope: "Last 30 days",
@@ -102,14 +100,13 @@ describe("leads workbook", () => {
     expect(row.getCell(header(sheet, "Form")).value).toBe("WhatsApp popup");
     expect(row.getCell(header(sheet, "Language")).value).toBe("Indonesian");
     expect(row.getCell(header(sheet, "Times submitted")).value).toBe(2);
-    // Assignment made in the CMS arrives pre-filled; 03:00 UTC is 10:00 in Medan.
-    expect(row.getCell(header(sheet, "Assigned counsellor")).value).toBe("Ayu");
-    expect((row.getCell(header(sheet, "Assigned on")).value as Date).toISOString()).toBe("2026-10-15T10:00:00.000Z");
+    // Distribution happens in the file, so the counsellor starts empty.
+    expect(row.getCell(header(sheet, "Assigned counsellor")).value).toBeNull();
   });
 
   test("puts dropdowns on whole columns, once each", async () => {
     // Read the sheet XML itself: overlapping rules there make Excel offer to "repair" the file.
-    const buffer = await buildLeadsWorkbook({ leads: [lead], programs: [], counsellors: [], generatedAt: new Date(), generatedBy: "a", scope: "b" });
+    const buffer = await buildLeadsWorkbook({ leads: [lead], programs: [], generatedAt: new Date(), generatedBy: "a", scope: "b" });
     const xml = await (await JSZip.loadAsync(buffer)).file("xl/worksheets/sheet1.xml")!.async("string");
     const rules = [...xml.matchAll(/<dataValidation [^>]*sqref="([^"]+)"[^>]*>\s*<formula1>([^<]*)<\/formula1>/g)].map(([, sqref, formula]) => ({ sqref, formula }));
     expect(rules).toHaveLength(4);
@@ -119,11 +116,22 @@ describe("leads workbook", () => {
     expect(rules.find((rule) => rule.formula.startsWith("Lists!"))?.sqref).toMatch(/^I2:I\d{4,}$/);
   });
 
-  test("lists counsellors from the CMS and works with no leads", async () => {
+  test("works with no leads", async () => {
     const workbook = await build([]);
-    const team = workbook.getWorksheet("Counsellors")!;
-    expect(team.getCell("A2").value).toBe("Ayu");
-    expect(team.getCell("A3").value).toBe("Budi");
     expect(workbook.getWorksheet("Leads")!.getCell("D2").value).toBeNull();
+  });
+});
+
+describe("lead filters in the URL", () => {
+  test("multi-value column filters round-trip", () => {
+    const filters = parseLeadFilters({ channel: "Paid social,Organic search", program: "ielts,toefl", sort: "oldest", range: "90" });
+    expect(filters.channel).toEqual(["Paid social", "Organic search"]);
+    expect(parseLeadFilters(Object.fromEntries(new URLSearchParams(filtersQuery(filters).slice(1))))).toEqual(filters);
+  });
+
+  test("drops values that cannot be real", () => {
+    const filters = parseLeadFilters({ channel: "Paid social,<script>", origin: "contact,fax", sort: "random", program: "../etc" });
+    expect(filters).toMatchObject({ channel: ["Paid social"], origin: ["contact"], sort: "newest", program: [] });
+    expect(filtersQuery(parseLeadFilters({}))).toBe("");
   });
 });

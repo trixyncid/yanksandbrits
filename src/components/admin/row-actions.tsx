@@ -8,14 +8,12 @@ import { useState, useTransition } from "react";
 import {
   deleteExpoAction,
   deleteFaqAction,
-  deletePersonAction,
   deleteProgram,
   deleteStoryAction,
   deleteTestimonialAction,
   moveExpoAction,
   moveFaqAction,
   moveProgram,
-  movePersonAction,
   moveStoryAction,
   moveTestimonialAction,
 } from "@/actions/cms";
@@ -25,21 +23,19 @@ import { secondaryAction } from "./page-header";
 const item =
   "flex min-h-10 cursor-pointer items-center gap-3 rounded-xl px-3 text-sm font-medium outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-35 data-[highlighted]:bg-cms-field";
 
-type Kind = "counsellor" | "tutor" | "program" | "testimonial" | "expo" | "story" | "faq";
+type Kind = "program" | "testimonial" | "expo" | "story" | "faq";
 
 const movers = { program: moveProgram, testimonial: moveTestimonialAction, expo: moveExpoAction, story: moveStoryAction, faq: moveFaqAction } as const;
 const deleters = { program: deleteProgram, testimonial: deleteTestimonialAction, expo: deleteExpoAction, story: deleteStoryAction, faq: deleteFaqAction } as const;
-const moveRow = (kind: Kind, id: string, direction: "up" | "down") => (kind === "counsellor" || kind === "tutor" ? movePersonAction(kind, id, direction) : movers[kind](id, direction));
-const deleteRow = (kind: Kind, id: string) => (kind === "counsellor" || kind === "tutor" ? deletePersonAction(kind, id) : deleters[kind](id));
+const moveRow = (kind: Kind, id: string, direction: "up" | "down") => movers[kind](id, direction);
+const deleteRow = (kind: Kind, id: string) => deleters[kind](id);
 
 const deleteNote: Record<Kind, string> = {
-  counsellor: "Their profile is removed from the CMS and the site. This cannot be undone.",
-  tutor: "Their profile is removed from the CMS and the site. This cannot be undone.",
-  program: "It is removed from the CMS, the site menu, and the program list. This cannot be undone.",
-  testimonial: "The quote is removed from the CMS and the home page. This cannot be undone.",
-  story: "The story is removed from the CMS and the site. Keep the signed consent on file. This cannot be undone.",
+  program: "It is removed from the dashboard, the site menu, and the Programs page. This cannot be undone.",
+  testimonial: "The quote is removed from the dashboard and the home page. This cannot be undone.",
+  story: "The story is removed from the dashboard and the site. Keep the signed consent form on file. This cannot be undone.",
   faq: "The question is removed from the FAQ, the Contact page, and program pages. This cannot be undone.",
-  expo: "It is removed from the CMS, the Expo page, and the home page. To take it down for a while, use Hide instead. This cannot be undone.",
+  expo: "It is removed from the dashboard, the Expo page, and the home page. To take it down for a while, use Hide instead. This cannot be undone.",
 };
 
 /** The row's ⋯ button: a popup menu of everything you can do to one person or program. */

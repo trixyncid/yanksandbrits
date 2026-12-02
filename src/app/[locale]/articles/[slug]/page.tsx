@@ -2,11 +2,12 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { getPublishedArticle, getPublishedArticles } from "@/lib/articles";
 import { getBundle } from "@/lib/content";
 import { resolveLocale } from "@/lib/locale";
-import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo/metadata";
+import { pageMetadata } from "@/lib/seo/metadata";
 import { localePath } from "@/lib/utils";
-import { ArrowLeft, ArrowRight, CalendarDays, Clock3, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { PageHeader } from "@/components/layout/section";
+import { ClosePanel, closePrimary } from "@/components/sections/story-parts";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -57,9 +58,18 @@ async function ArticleContent({ params }: { params: Params }) {
     { name: article.title, path: `/articles/${article.slug}` },
   ];
 
+  const byline = (
+    <p className={`mt-8 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm ${article.coverImage ? "text-white/80" : "justify-center text-muted"}`}>
+      {article.author ? <span className={`font-semibold ${article.coverImage ? "text-white" : "text-ink"}`}>{article.author}</span> : null}
+      {article.author ? <span aria-hidden="true">·</span> : null}
+      <time dateTime={article.publishedAt}>{dateLabel(article.publishedAt)}</time>
+      <span aria-hidden="true">·</span>
+      <span>{article.readingTime} min read</span>
+    </p>
+  );
+
   return (
     <>
-      <JsonLd data={breadcrumbJsonLd(locale, crumbs)} />
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -72,64 +82,52 @@ async function ArticleContent({ params }: { params: Params }) {
         }}
       />
 
-      <article className="bg-white px-4 pt-10 pb-20 md:px-6 md:pt-14 md:pb-28">
-        <header className="mx-auto w-full max-w-3xl">
-          <nav aria-label="Breadcrumb" className="text-sm text-muted">
-            <Link href={localePath(locale, "/articles")} className="inline-flex items-center gap-1.5 underline-offset-4 hover:text-brand hover:underline">
-              <ArrowLeft className="size-4" aria-hidden="true" />
-              {copy.nav.articles}
-            </Link>
-          </nav>
-          {article.category ? <p className="mt-8 text-sm font-semibold tracking-[0.16em] text-brand uppercase">{article.category}</p> : null}
-          <h1 className="mt-3 text-[clamp(2.2rem,1.3rem+2.4vw,3.4rem)] leading-[1.08] font-semibold tracking-tight text-balance">{article.title}</h1>
-          {article.excerpt ? <p className="mt-5 text-lg leading-8 text-muted">{article.excerpt}</p> : null}
-          <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-line py-4 text-sm text-muted">
-            <span className="inline-flex items-center gap-1.5">
-              <CalendarDays className="size-4" aria-hidden="true" />
-              <time dateTime={article.publishedAt}>{dateLabel(article.publishedAt)}</time>
-            </span>
-            {article.author ? (
-              <span className="inline-flex items-center gap-1.5">
-                <UserRound className="size-4" aria-hidden="true" />
-                {article.author}
-              </span>
-            ) : null}
-            <span className="inline-flex items-center gap-1.5">
-              <Clock3 className="size-4" aria-hidden="true" />
-              {article.readingTime} min read
-            </span>
-          </p>
-        </header>
+      {/* The cover becomes the banner; without one, the pale band. PageHeader also emits the breadcrumb JSON-LD. */}
+      <PageHeader
+        locale={locale}
+        crumbs={crumbs}
+        eyebrow={article.category || undefined}
+        title={article.title}
+        body={article.excerpt || undefined}
+        image={article.coverImage ? { src: article.coverImage, alt: article.coverAlt } : undefined}
+      >
+        {byline}
+      </PageHeader>
 
-        {article.coverImage ? (
-          <div className="relative mx-auto mt-10 aspect-[16/9] w-full max-w-5xl overflow-hidden rounded-[1.75rem]">
-            <Image src={article.coverImage} alt={article.coverAlt} fill priority className="object-cover" sizes="(min-width: 1024px) 64rem, 100vw" />
-          </div>
-        ) : null}
-
+      <article className="bg-white px-5 pt-14 md:px-8 md:pt-20">
         {/* Rendered on save from the editor's sanitised document (see src/lib/cms/articles.ts). */}
-        <div className="article-prose mx-auto mt-10 w-full max-w-3xl" dangerouslySetInnerHTML={{ __html: article.contentHtml }} />
-
-        <div className="mx-auto mt-14 flex w-full max-w-3xl flex-col items-start gap-4 rounded-[1.75rem] bg-surface p-6 sm:flex-row sm:items-center sm:justify-between md:p-8">
-          <p className="max-w-[34ch] text-lg leading-7 font-semibold tracking-tight">Questions about your own plan? Talk to a counsellor.</p>
-          <Link href={`${localePath(locale, "/contact")}#form`} className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-brand px-6 text-base font-semibold text-white transition-colors hover:bg-brand-deep">
-            {copy.nav.cta}
-            <ArrowRight className="size-4" aria-hidden="true" />
+        <div className="article-prose mx-auto w-full max-w-[42rem] md:text-lg" dangerouslySetInnerHTML={{ __html: article.contentHtml }} />
+        <div className="mx-auto mt-12 w-full max-w-[42rem] border-t border-line pt-6">
+          <Link href={localePath(locale, "/articles")} className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-accent-soft px-5 text-sm font-semibold text-brand transition-colors hover:bg-brand hover:text-white">
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            {copy.nav.articles}
           </Link>
         </div>
       </article>
+
+      <ClosePanel
+        title="Questions about your own plan? Talk to a counsellor."
+        body={copy.finalCta.body}
+        promises={copy.contact.promises}
+        actions={
+          <Link href={`${localePath(locale, "/contact")}#form`} className={closePrimary}>
+            {copy.nav.cta}
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+        }
+      />
     </>
   );
 }
 
 function ArticleSkeleton() {
   return (
-    <div className="bg-white px-4 pt-14 pb-24 md:px-6" aria-busy="true">
+    <div className="bg-surface px-5 pt-14 pb-24 md:px-8" aria-busy="true">
       <div className="mx-auto w-full max-w-3xl animate-pulse space-y-5">
-        <div className="h-4 w-24 rounded bg-logo-soft" />
-        <div className="h-24 rounded-2xl bg-logo-soft" />
-        <div className="h-12 rounded-xl bg-logo-soft" />
-        <div className="h-72 rounded-[1.75rem] bg-logo-soft" />
+        <div className="h-4 w-24 rounded bg-sand" />
+        <div className="h-24 rounded-md bg-sand" />
+        <div className="h-12 rounded-md bg-sand" />
+        <div className="h-72 rounded-3xl bg-sand" />
       </div>
     </div>
   );

@@ -17,7 +17,7 @@ export async function saveTestimonial(raw: TestimonialInput): Promise<Testimonia
   if (!parsed.success) return { ok: false, message: "Check the highlighted fields.", fieldErrors: fieldErrors(parsed.error.issues) };
   const { id, ...data } = parsed.data;
   if (id) {
-    if (!(await db.testimonial.findUnique({ where: { id }, select: { id: true } }))) return { ok: false, message: "This testimonial no longer exists." };
+    if (!(await db.testimonial.findUnique({ where: { id }, select: { id: true } }))) return { ok: false, message: "This testimonial has been deleted. Refresh the page to see the latest list." };
     const saved = await db.testimonial.update({ where: { id }, data, select: { id: true, updatedAt: true } });
     return { ok: true, id: saved.id, updatedAt: saved.updatedAt.toISOString() };
   }
@@ -27,9 +27,9 @@ export async function saveTestimonial(raw: TestimonialInput): Promise<Testimonia
 }
 
 export async function deleteTestimonial(user: CmsUser, id: string) {
-  if (user.role !== "admin") return { ok: false as const, message: "Only an admin can delete a testimonial. Hide it instead." };
+  if (user.role !== "admin") return { ok: false as const, message: "Only an admin can delete a testimonial. You can hide it instead." };
   const deleted = await db.testimonial.deleteMany({ where: { id } });
-  return deleted.count ? { ok: true as const } : { ok: false as const, message: "This testimonial no longer exists." };
+  return deleted.count ? { ok: true as const } : { ok: false as const, message: "This testimonial has been deleted. Refresh the page to see the latest list." };
 }
 
 // Swaps with the neighbour, then renumbers so gaps never build up.

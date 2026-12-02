@@ -12,8 +12,6 @@ The site shows no placeholders: anything not supplied is left out. `tests/unit/c
 
 ## In the CMS
 
-- Counsellors: publish real profiles (the Counselling page leaves the team out until there is one), with private WhatsApp numbers for lead alerts.
-- Tutors: real profiles. "John Doe" was unpublished as a placeholder.
 - Programs: duration and timetable per program, once confirmed (hidden while empty).
 - FAQ: four questions were rewritten without sample figures and are still hidden; review and publish them.
 - Testimonials and student stories, with written consent.
@@ -24,5 +22,4 @@ The site shows no placeholders: anything not supplied is left out. `tests/unit/c
 ## Outside the site
 
 - Legal review of the privacy policy and terms (both say "Pending legal review").
-- WhatsApp gateway for counsellor alerts (`docs/whatsapp-gateway.md`).
 - Turnstile site key if spam checks should run in production.

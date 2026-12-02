@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { en } from "../../src/content/en";
 import { getBundledPrograms } from "../../src/lib/content";
-import enJson from "../../messages/en.json";
 
 const banned = ["yanks", "brits", "yanksandbrits", "dewa ruci", "88815181"];
 
@@ -26,10 +25,6 @@ describe("content", () => {
         expect(program.seoDescription.length).toBeLessThanOrEqual(155);
       }
     }
-  });
-
-  test("keeps the next-intl catalogs in step with the content modules", () => {
-    expect(enJson).toEqual(en);
   });
 
   test("has no placeholder markers or sample figures", () => {

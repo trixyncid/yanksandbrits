@@ -4,7 +4,7 @@ import path from "node:path";
 import type { Prisma } from "@/generated/prisma/client";
 import type { CmsUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { programInputSchema, type ProgramInput } from "./validation";
+import { friendlyMessage, programInputSchema, type ProgramInput } from "./validation";
 
 export async function listCmsPrograms(locale: "id" | "en") {
   return db.program.findMany({
@@ -41,7 +41,7 @@ export async function saveProgram(raw: ProgramInput): Promise<ProgramSaveResult>
   const parsed = programInputSchema.safeParse(raw);
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {};
-    for (const issue of parsed.error.issues) fieldErrors[String(issue.path[0] ?? "form")] ??= issue.message;
+    for (const issue of parsed.error.issues) fieldErrors[String(issue.path[0] ?? "form")] ??= friendlyMessage(issue);
     return { ok: false, message: "Check the highlighted fields.", fieldErrors };
   }
   const { id, ...input } = parsed.data;
@@ -50,13 +50,13 @@ export async function saveProgram(raw: ProgramInput): Promise<ProgramSaveResult>
     where: { locale: input.locale, slug: input.slug, ...(id ? { NOT: { id } } : {}) },
     select: { id: true },
   });
-  if (clash) return { ok: false, message: "Another program already uses this slug.", fieldErrors: { slug: "Slug is taken for this language" } };
+  if (clash) return { ok: false, message: "Another program already uses this web address. Try a different one.", fieldErrors: { slug: "This web address is already used" } };
 
   const data = { ...input, syllabus: input.syllabus as Prisma.InputJsonValue };
 
   if (id) {
     const exists = await db.program.findUnique({ where: { id }, select: { id: true } });
-    if (!exists) return { ok: false, message: "This program no longer exists." };
+    if (!exists) return { ok: false, message: "This program has been deleted. Refresh the page to see the latest list." };
     const saved = await db.program.update({ where: { id }, data, select: { id: true, updatedAt: true } });
     return { ok: true, id: saved.id, updatedAt: saved.updatedAt.toISOString() };
   }
@@ -73,7 +73,7 @@ export async function saveProgram(raw: ProgramInput): Promise<ProgramSaveResult>
 export async function deleteProgram(user: CmsUser, id: string) {
   if (user.role !== "admin") return { ok: false as const, message: "Only an admin can delete a program." };
   const found = await db.program.findUnique({ where: { id }, select: { id: true } });
-  if (!found) return { ok: false as const, message: "This program no longer exists." };
+  if (!found) return { ok: false as const, message: "This program has been deleted. Refresh the page to see the latest list." };
   await db.program.delete({ where: { id } });
   return { ok: true as const };
 }
@@ -81,7 +81,7 @@ export async function deleteProgram(user: CmsUser, id: string) {
 // Swaps a program with its neighbour, then renumbers the language so gaps never build up.
 export async function moveProgram(id: string, direction: "up" | "down") {
   const program = await db.program.findUnique({ where: { id }, select: { locale: true } });
-  if (!program) return { ok: false as const, message: "This program no longer exists." };
+  if (!program) return { ok: false as const, message: "This program has been deleted. Refresh the page to see the latest list." };
   const rows = await db.program.findMany({
     where: { locale: program.locale },
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],

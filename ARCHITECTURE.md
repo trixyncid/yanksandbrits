@@ -243,7 +243,6 @@ src/components/admin
 prisma/{schema.prisma,migrations,seed.ts}
 src/actions
 src/styles
-messages/{id.json,en.json}
 tests/{unit,e2e}
 ```
 

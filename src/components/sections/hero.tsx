@@ -3,11 +3,11 @@
 import { track } from "@/lib/analytics/track";
 import { isLive, type SponsorAd } from "@/lib/sponsors/select";
 import { cn } from "@/lib/utils";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Pause, Play } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 
 /** Each slide stays 7 seconds before the carousel moves on (set by the indicator's animation class). */
 
@@ -22,6 +22,8 @@ export type HeroSlide = {
   image: string;
   alt: string;
   position: string;
+  /** Short reassurances under the button, such as "Free, no obligation". */
+  promises?: string[];
 };
 
 function MarkedTitle({ title, highlight }: { title: string; highlight?: string }) {
@@ -35,12 +37,7 @@ function MarkedTitle({ title, highlight }: { title: string; highlight?: string }
   return (
     <>
       {before}
-      <span className="relative inline">
-        {match}
-        <svg aria-hidden="true" viewBox="0 0 140 16" preserveAspectRatio="none" className="pointer-events-none absolute -bottom-1 left-0 h-3 w-full text-white/90">
-          <path d="M2 11C22 3 38 15 62 8s34 8 76-5" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" />
-        </svg>
-      </span>
+      <span className="text-[var(--cms-blue-20)]">{match}</span>
       {after}
     </>
   );
@@ -52,34 +49,11 @@ function HeroTitle({ title, highlight }: { title: string; highlight?: string }) 
 
   return (
     <>
-      <span className="md:block">{title.slice(0, pause + 1)}</span>{" "}
-      <span className="md:block">
+      <span>{title.slice(0, pause + 1)}</span>{" "}
+      <span>
         <MarkedTitle title={title.slice(pause + 2)} highlight={highlight} />
       </span>
     </>
-  );
-}
-
-function DashMarks() {
-  const marks = [
-    [8, 10, 18, -28],
-    [22, 4, 14, 40],
-    [16, 28, 20, -12],
-    [34, 18, 12, 55],
-    [40, 36, 16, -40],
-    [28, 48, 18, 18],
-    [48, 12, 10, -8],
-    [52, 44, 14, 32],
-    [12, 58, 12, 48],
-    [36, 62, 16, -22],
-  ] as const;
-
-  return (
-    <svg aria-hidden="true" viewBox="0 0 70 80" className="pointer-events-none absolute bottom-[24%] left-[54%] hidden h-16 w-14 text-white/90 lg:block">
-      {marks.map(([x, y, width, rotate]) => (
-        <rect key={`${x}-${y}`} x={x} y={y} width={width} height="3.2" rx="1.6" fill="currentColor" transform={`rotate(${rotate} ${x} ${y})`} />
-      ))}
-    </svg>
   );
 }
 
@@ -100,19 +74,19 @@ function SlideControls({
     <div className={className}>
       <button
         type="button"
-        className="grid size-12 place-items-center rounded-full bg-white text-brand shadow-[0_8px_20px_rgb(42_45_52/0.28)] transition-transform hover:scale-105"
-        aria-label={nextLabel}
-        onClick={onNext}
-      >
-        <ArrowRight className="size-5" aria-hidden="true" />
-      </button>
-      <button
-        type="button"
-        className="grid size-12 place-items-center rounded-full border-2 border-white/80 bg-header/50 text-white transition-transform hover:scale-105 md:mr-3"
+        className="grid size-11 place-items-center rounded-full border border-white/40 text-white transition-colors hover:bg-white/10"
         aria-label={previousLabel}
         onClick={onPrevious}
       >
-        <ArrowLeft className="size-5" aria-hidden="true" />
+        <ArrowLeft className="size-4" aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        className="grid size-11 place-items-center rounded-full border border-white/40 text-white transition-colors hover:bg-white/10"
+        aria-label={nextLabel}
+        onClick={onNext}
+      >
+        <ArrowRight className="size-4" aria-hidden="true" />
       </button>
     </div>
   );
@@ -149,7 +123,7 @@ function Indicators({
           type="button"
           onClick={onToggle}
           aria-label={playing ? pauseLabel : playLabel}
-          className="grid size-9 place-items-center rounded-full border border-white/40 text-white transition-colors hover:bg-white/15"
+          className="grid size-9 place-items-center rounded-full border border-white/40 text-white transition-colors hover:bg-white/10"
         >
           {playing ? <Pause className="size-3.5 fill-current" aria-hidden="true" /> : <Play className="size-3.5 translate-x-px fill-current" aria-hidden="true" />}
         </button>
@@ -187,26 +161,9 @@ function Indicators({
   );
 }
 
-function Scribble() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 240 200" className="pointer-events-none absolute right-16 bottom-36 hidden h-40 w-48 text-logo md:block lg:right-28 lg:bottom-40">
-      <path
-        d="M36 118C28 64 86 34 138 52c58 20 78 86 28 118-46 30-104 8-112-36"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="12"
-        strokeLinecap="round"
-        className="motion-safe:animate-[hero-fade_900ms_ease]"
-      />
-      <path d="M70 96c22-28 74-16 78 18" fill="none" stroke="currentColor" strokeWidth="10" strokeLinecap="round" className="motion-safe:animate-[hero-fade_1100ms_ease]" />
-    </svg>
-  );
-}
-
 const subscribe = () => () => {};
 const seen = new Set<string>();
-const titleClass =
-  "max-w-full text-[clamp(2.15rem,1.2rem+2.2vw,2.85rem)] leading-[1.1] font-bold text-balance md:text-[clamp(2.1rem,calc((50vw-max(1.5rem,(100vw-72rem)/2+1.5rem))/11),3.5rem)]";
+const titleClass = "max-w-[18ch] text-[clamp(2.5rem,1.4rem+3.4vw,4.5rem)] leading-[1.03] text-balance";
 
 // Sponsored slides go after the first house slide, alternating with the rest.
 function interleave(house: HeroSlide[], sponsored: HeroSlide[]) {
@@ -229,8 +186,14 @@ export function Hero({
   pauseLabel,
   playLabel,
   slideLabel,
+  secondary,
+  badge,
 }: {
   slides: HeroSlide[];
+  /** A second action beside the house slide's button, such as WhatsApp. */
+  secondary?: ReactNode;
+  /** A short pill above the headline, such as "Free consultation, reply within 1 business day". */
+  badge?: string;
   /** Campaigns booked for the home-hero slot. Dates are checked here, in the visitor's browser. */
   ads?: SponsorAd[];
   sponsoredLabel?: string;
@@ -327,7 +290,7 @@ export function Hero({
 
   return (
     <section
-      className="relative isolate min-h-[36rem] overflow-hidden bg-header text-white md:min-h-[42rem]"
+      className="relative isolate overflow-hidden bg-header text-white"
       aria-roledescription={carousel ? "carousel" : undefined}
       onPointerEnter={(event) => event.pointerType === "mouse" && setHovering(true)}
       onPointerLeave={() => setHovering(false)}
@@ -336,33 +299,28 @@ export function Hero({
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
       }}
     >
-      {/* Images crossfade on top of each other, with a slow settle so the change never feels like a cut. */}
+      {/* Full-bleed photo; images crossfade with a slow settle so a change never feels like a cut. */}
       <AnimatePresence mode="sync" initial={false}>
         <motion.div
           key={`${slide.sponsor?.id ?? "house"}:${slide.image}`}
-          className="absolute inset-0"
+          className="absolute inset-0 -z-20"
           initial={reduce ? false : { opacity: 0, scale: 1.04 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={reduce ? undefined : { opacity: 0 }}
           transition={{ opacity: { duration: 0.9, ease: "easeInOut" }, scale: { duration: 1.6, ease } }}
         >
-          <Image
-            src={slide.image}
-            alt={slide.alt}
-            fill
-            preload={current === 0}
-            sizes="100vw"
-            className="object-cover"
-            style={{ objectPosition: slide.position }}
-          />
+          <Image src={slide.image} alt={slide.alt} fill preload={current === 0} sizes="100vw" className="object-cover" style={{ objectPosition: slide.position }} />
         </motion.div>
       </AnimatePresence>
-      <div className="absolute inset-0 bg-[linear-gradient(90deg,#2a2d34f6_0%,#2a2d34e8_24%,#253ca172_48%,#253ca128_64%,transparent_80%)]" />
-      <DashMarks />
-      <Scribble />
-      <div className="relative mx-auto flex min-h-[36rem] w-full max-w-6xl flex-col justify-center px-4 pt-28 pb-40 md:pt-40 md:min-h-[42rem] md:px-6 md:pb-48">
+      {/* Neutral dark scrim, not brand blue: sponsor photos keep their true colours, and the white copy stays legible. Phones get an even scrim because the text spans the width. */}
+      <div
+        className="absolute inset-0 -z-10 bg-header/55 md:bg-transparent md:bg-[linear-gradient(90deg,rgb(25_27_34/0.78)_0%,rgb(25_27_34/0.58)_38%,rgb(25_27_34/0.15)_65%,transparent_85%)]"
+        aria-hidden="true"
+      />
+
+      <div className="mx-auto flex min-h-[34rem] w-full max-w-6xl flex-col justify-center px-5 py-20 md:min-h-[40rem] md:px-8 md:py-28">
         {/* Announce changes only when the visitor is driving; a rotating announcement would talk over them. */}
-        <div className="w-full min-w-0 md:w-[min(100%,calc(50vw-max(1.5rem,(100vw-72rem)/2+1.5rem)))]" aria-live={playing ? "off" : "polite"}>
+        <div className="max-w-2xl [text-shadow:0_1px_14px_rgb(0_0_0/0.35)]" aria-live={playing ? "off" : "polite"}>
           <AnimatePresence mode="wait" initial={false} custom={direction}>
             <motion.div
               key={`${slide.sponsor?.id ?? "house"}:${slide.title}`}
@@ -373,52 +331,69 @@ export function Hero({
               transition={{ duration: 0.4, ease }}
             >
               {slide.sponsor ? (
-                <>
-                  <p className="mb-4 inline-flex max-w-full items-center gap-2 text-xs font-semibold">
-                    <span className="rounded-full bg-white/90 px-2.5 py-1 tracking-wide text-ink uppercase">{sponsoredLabel}</span>
-                    <span className="truncate text-white/80">{slide.sponsor.advertiser}</span>
-                  </p>
-                  {/* Not the page heading: the h1 belongs to the site's own first slide. */}
-                  <p className={titleClass} style={{ letterSpacing: "-0.015em" }}>
-                    {slide.title}
-                  </p>
-                </>
+                <p className="mb-4 inline-flex max-w-full items-center gap-2 text-xs font-semibold">
+                  <span className="rounded-full bg-white px-2.5 py-0.5 tracking-wide text-ink uppercase">{sponsoredLabel}</span>
+                  <span className="truncate text-white/80">{slide.sponsor.advertiser}</span>
+                </p>
+              ) : badge ? (
+                <p className="mb-4 text-sm font-semibold tracking-[0.08em] text-white/85 uppercase">{badge}</p>
+              ) : null}
+              {slide.sponsor ? (
+                // Not the page heading: the h1 belongs to the site's own first slide.
+                <p className={cn(titleClass, "font-display")}>{slide.title}</p>
               ) : (
-                <h1 className={titleClass} style={{ letterSpacing: "-0.015em" }}>
+                <h1 className={titleClass}>
                   <HeroTitle title={slide.title} highlight={slide.highlight} />
                 </h1>
               )}
-              <p className="mt-5 text-base leading-7 text-white/85 md:text-lg">{slide.body}</p>
+              <p className="mt-6 max-w-[48ch] text-lg leading-8 text-white/85">{slide.body}</p>
               {slide.sponsor ? (
                 <a
                   href={slide.href}
                   target="_blank"
                   rel="sponsored noopener noreferrer"
                   onClick={() => track({ name: "ad_click", slot: "home-hero", campaign: slide.sponsor!.id })}
-                  className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-7 text-base font-semibold text-brand transition-transform hover:-translate-y-0.5"
+                  className="mt-9 inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-7 text-base font-semibold text-ink transition-colors hover:bg-accent-soft"
                 >
                   {slide.cta}
                   <ArrowUpRight className="size-4" aria-hidden="true" />
                 </a>
               ) : (
-                <Link href={slide.href} className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-brand px-7 text-base font-semibold text-white transition-transform hover:-translate-y-0.5">
-                  {slide.cta}
-                  <ArrowRight className="size-4" aria-hidden="true" />
-                </Link>
+                <>
+                  <div className="mt-9 flex flex-wrap items-center gap-3">
+                    <Link
+                      href={slide.href}
+                      className="inline-flex min-h-12 items-center gap-2 rounded-full bg-brand px-7 text-base font-semibold text-white shadow-[0_10px_30px_rgb(0_0_0/0.25)] ring-1 ring-white/20 transition-all hover:-translate-y-0.5 hover:bg-white hover:text-brand"
+                    >
+                      {slide.cta}
+                      <ArrowRight className="size-4" aria-hidden="true" />
+                    </Link>
+                    {secondary}
+                  </div>
+                  {slide.promises?.length ? (
+                    <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/85">
+                      {slide.promises.map((promise) => (
+                        <li key={promise} className="inline-flex items-center gap-1.5">
+                          <Check className="size-4 shrink-0" aria-hidden="true" />
+                          {promise}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </>
               )}
             </motion.div>
           </AnimatePresence>
 
           {/* Controls sit outside the animated block, so they stay put while slides change. */}
           {carousel ? (
-            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-4">
+            <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
               {indicators}
-              <SlideControls className="flex flex-row-reverse gap-3 md:hidden" {...controls} />
+              <SlideControls className="flex gap-2" {...controls} />
             </div>
           ) : null}
         </div>
       </div>
-      {carousel ? <SlideControls className="absolute top-1/2 right-8 z-10 hidden -translate-y-[70%] flex-col items-end gap-3 md:flex lg:right-12" {...controls} /> : null}
     </section>
   );
 }

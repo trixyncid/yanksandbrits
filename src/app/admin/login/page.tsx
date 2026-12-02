@@ -110,7 +110,7 @@ function Shell({ children }: { children: ReactNode }) {
             <Image src="/yb-logo.svg" alt="Yanks and Brits" width={160} height={48} className="h-12 w-auto brightness-0 invert" priority />
             <span className="h-10 w-px bg-white/20" aria-hidden="true" />
             <span className="grid gap-1.5">
-              <span className="text-sm font-semibold tracking-tight">Content management system</span>
+              <span className="text-sm font-semibold tracking-tight">Website dashboard</span>
               <TrixyncCredit className="text-cms-gray-50" logoClassName="brightness-0 invert opacity-80" />
             </span>
           </div>

@@ -8,9 +8,11 @@ async function signedInUser() {
   return session?.user ?? null;
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   if (!(await signedInUser())) return NextResponse.json({ message: "Sign in first." }, { status: 401 });
-  return NextResponse.json({ items: await listMedia() });
+  const after = new URL(request.url).searchParams.get("after") ?? undefined;
+  if (after && !/^[a-z0-9]{20,40}$/.test(after)) return NextResponse.json({ message: "Unknown page." }, { status: 400 });
+  return NextResponse.json(await listMedia({ after }));
 }
 
 export async function POST(request: Request) {

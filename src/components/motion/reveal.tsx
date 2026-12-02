@@ -21,17 +21,15 @@ export function Reveal({
 }) {
   const reduce = useReducedMotion();
 
-  if (reduce) {
-    return <div className={className}>{children}</div>;
-  }
-
+  // Always the same element: the server renders it hidden, and swapping in a plain <div> for
+  // reduced motion kept that hidden style after hydration. Reduced motion just makes it instant.
   return (
     <motion.div
       className={className}
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once, amount: 0.18, margin: "0px 0px -8% 0px" }}
-      transition={{ duration: 0.55, ease, delay }}
+      transition={reduce ? { duration: 0 } : { duration: 0.55, ease, delay }}
     >
       {children}
     </motion.div>
@@ -52,12 +50,6 @@ export function Stagger({
   as?: "div" | "ul" | "ol" | "section";
 }) {
   const reduce = useReducedMotion();
-
-  if (reduce) {
-    const Tag = as;
-    return <Tag className={className}>{children}</Tag>;
-  }
-
   const MotionTag = as === "ul" ? motion.ul : as === "ol" ? motion.ol : as === "section" ? motion.section : motion.div;
 
   return (
@@ -69,7 +61,7 @@ export function Stagger({
       variants={{
         hidden: {},
         show: {
-          transition: { staggerChildren: stagger, delayChildren: delay },
+          transition: reduce ? {} : { staggerChildren: stagger, delayChildren: delay },
         },
       }}
     >
@@ -90,12 +82,6 @@ export function StaggerItem({
   as?: "div" | "li" | "article";
 }) {
   const reduce = useReducedMotion();
-
-  if (reduce) {
-    const Tag = as;
-    return <Tag className={className}>{children}</Tag>;
-  }
-
   const MotionTag = as === "li" ? motion.li : as === "article" ? motion.article : motion.div;
 
   return (
@@ -106,7 +92,7 @@ export function StaggerItem({
         show: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.5, ease },
+          transition: reduce ? { duration: 0 } : { duration: 0.5, ease },
         },
       }}
     >

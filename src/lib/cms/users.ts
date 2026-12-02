@@ -2,7 +2,7 @@ import "server-only";
 import { auth } from "@/lib/auth";
 import type { CmsUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { newUserSchema } from "./validation";
+import { friendlyMessage, newUserSchema } from "./validation";
 
 export async function listUsers() {
   return db.user.findMany({
@@ -17,13 +17,13 @@ export async function createUser(raw: unknown) {
   const parsed = newUserSchema.safeParse(raw);
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {};
-    for (const issue of parsed.error.issues) fieldErrors[String(issue.path[0])] ??= issue.message;
+    for (const issue of parsed.error.issues) fieldErrors[String(issue.path[0])] ??= friendlyMessage(issue);
     return { ok: false as const, message: "Check the highlighted fields.", fieldErrors };
   }
   const { name, email, password, role } = parsed.data;
   const ctx = await auth.$context;
   if (await ctx.internalAdapter.findUserByEmail(email)) {
-    return { ok: false as const, message: "An account with this email already exists.", fieldErrors: { email: "Already in use" } };
+    return { ok: false as const, message: "An account with this email already exists.", fieldErrors: { email: "This email already has an account" } };
   }
   const user = await ctx.internalAdapter.createUser({ name, email, emailVerified: true, role }, { method: "admin" });
   await ctx.internalAdapter.linkAccount({
@@ -38,7 +38,7 @@ export async function createUser(raw: unknown) {
 export async function removeUser(actor: CmsUser, id: string) {
   if (actor.id === id) return { ok: false as const, message: "You cannot remove your own account." };
   const target = await db.user.findUnique({ where: { id }, select: { role: true } });
-  if (!target) return { ok: false as const, message: "This account no longer exists." };
+  if (!target) return { ok: false as const, message: "This account has been deleted. Refresh the page to see the latest list." };
   if (target.role === "admin" && (await db.user.count({ where: { role: "admin" } })) <= 1) {
     return { ok: false as const, message: "Keep at least one admin." };
   }
@@ -65,7 +65,7 @@ export async function resetUserPassword(actor: CmsUser, id: string) {
   if (actor.role !== "admin") return { ok: false as const, message: "Only an admin can reset a password." };
   if (actor.id === id) return { ok: false as const, message: "Change your own password under Account." };
   const target = await db.user.findUnique({ where: { id }, select: { id: true, role: true, email: true, accounts: { where: { providerId: "credential" }, select: { id: true } } } });
-  if (!target) return { ok: false as const, message: "This account no longer exists." };
+  if (!target) return { ok: false as const, message: "This account has been deleted. Refresh the page to see the latest list." };
   if (target.role !== "editor") return { ok: false as const, message: "Only editors' passwords can be reset here." };
 
   const password = temporaryPassword();

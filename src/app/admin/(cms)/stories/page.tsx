@@ -26,7 +26,7 @@ export default async function StoriesPage() {
       <PageHeader
         eyebrow="Content"
         title="Student stories"
-        description="Results on the Student stories page, featured first, then in this order. A story can only be published once the student's written consent is recorded."
+        description="Success stories on the Student stories page. Featured ones show first, then this order. A story can only be published once the student has agreed in writing."
         actions={
           <Link href="/admin/stories/new" className={primaryAction}>
             <BookHeart className="size-4" aria-hidden="true" />
@@ -39,7 +39,10 @@ export default async function StoriesPage() {
         <section className={panel}>
           <div className="px-6 py-16 text-center">
             <p className="font-semibold">No stories yet</p>
-            <p className="mx-auto mt-1 max-w-[48ch] text-sm leading-6 text-cms-ink/60">Add one once a student agrees in writing to share their name, photo, scores, and destination. Until then the page explains why it is empty.</p>
+            <p className="mx-auto mt-1 max-w-[48ch] text-sm leading-6 text-cms-ink/60">Add one once a student agrees in writing to share their name, photo, scores, and destination. Until then, the page shows a short note instead.</p>
+            <Link href="/admin/stories/new" className={cn(primaryAction, "mt-5")}>
+              Add a story
+            </Link>
           </div>
         </section>
       ) : (
@@ -48,7 +51,7 @@ export default async function StoriesPage() {
             <span className="font-semibold text-cms-ink tabular-nums">{rows.length}</span> stor{rows.length === 1 ? "y" : "ies"} · <span className="tabular-nums">{live}</span> live
           </p>
           {/* Scrolls sideways on narrow screens; the actions menu renders in a portal, so it is never clipped. */}
-          <div className="overflow-x-auto pb-2">
+          <div className="relative overflow-x-auto pb-2">
             <table className="w-full min-w-[56rem] border-separate border-spacing-0">
               <thead>
                 <tr className="[&>th]:border-b [&>th]:border-cms-gray-25">

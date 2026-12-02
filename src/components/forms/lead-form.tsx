@@ -2,6 +2,7 @@
 
 import { submitLead } from "@/actions/lead";
 import { ThankYou, withName } from "@/components/forms/thank-you";
+import { Turnstile } from "@/components/forms/turnstile";
 import { Button } from "@/components/ui/button";
 import type { Bundle } from "@/content/types";
 import type { Locale } from "@/i18n/routing";
@@ -11,7 +12,7 @@ import { localePath } from "@/lib/utils";
 import { leadSchema } from "@/lib/validation/lead";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 
@@ -41,6 +42,10 @@ export function LeadForm({
   const [status, setStatus] = useState<"sent" | "error" | null>(null);
   const [sentName, setSentName] = useState("");
   const [started, setStarted] = useState(false);
+  const [token, setToken] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  // The Contact form and the WhatsApp popup can be on one page, so ids must be unique.
+  const id = useId();
   const form = useForm<Values>({
     resolver: zodResolver(leadSchema),
     defaultValues: { locale, name: "", whatsapp: "", programs: defaultPrograms, consent: false, website: "" },
@@ -53,10 +58,12 @@ export function LeadForm({
   }
 
   async function onSubmit(values: Values) {
-    const result = await submitLead({ ...values, locale, origin, attribution: readAttribution() });
+    // A dropped connection throws instead of returning, and must still show the error, not a dead button.
+    const result = await submitLead({ ...values, locale, origin, attribution: readAttribution(), turnstileToken: token }).catch(() => ({ ok: false as const }));
     track({ name: "lead_form_submit", status: result.ok ? "success" : "failure" });
     if (!result.ok) {
       setStatus("error");
+      setAttempt((value) => value + 1);
       return;
     }
     setSentName(values.name);
@@ -72,53 +79,54 @@ export function LeadForm({
   return (
     <form
       onSubmit={form.handleSubmit(onSubmit)}
-      className={bare ? undefined : "rounded-[1.75rem] bg-white p-5 shadow-[var(--shadow-card)] md:p-7"}
+      className={bare ? undefined : "rounded-3xl border border-line bg-white p-6 shadow-[0_24px_60px_rgb(25_27_34/0.08)] md:p-8"}
       noValidate
     >
-      {bare ? null : <h3 className="text-3xl font-semibold tracking-tight">{copy.title}</h3>}
+      {bare ? null : <h2 className="font-display text-3xl leading-tight">{copy.title}</h2>}
       <div className={bare ? "grid gap-4" : "mt-6 grid gap-4"}>
-        <label className="grid gap-2 text-sm font-semibold" htmlFor="lead-name">
+        <label className="grid gap-2 text-sm font-semibold" htmlFor={`${id}-name`}>
           {copy.name}
           <input
-            id="lead-name"
-            className="min-h-11 rounded-xl border border-line px-3 font-normal"
+            id={`${id}-name`}
+            className="min-h-12 rounded-xl border border-line bg-white px-4 text-base font-normal transition-colors outline-none hover:border-ink/30 focus:border-brand focus:ring-2 focus:ring-brand/20 aria-[invalid=true]:border-danger"
             autoComplete="name"
             aria-invalid={Boolean(error.name)}
-            aria-describedby={error.name ? "lead-name-error" : undefined}
+            aria-describedby={error.name ? `${id}-name-error` : undefined}
             {...form.register("name", { onChange: markStart })}
           />
           {error.name ? (
-            <span id="lead-name-error" className="font-normal text-danger" role="alert">
+            <span id={`${id}-name-error`} className="font-normal text-danger" role="alert">
               {copy.errors.name}
             </span>
           ) : null}
         </label>
-        <label className="grid gap-2 text-sm font-semibold" htmlFor="lead-wa">
+        <label className="grid gap-2 text-sm font-semibold" htmlFor={`${id}-wa`}>
           {copy.whatsapp}
           <input
-            id="lead-wa"
-            className="min-h-11 rounded-xl border border-line px-3 font-normal"
+            id={`${id}-wa`}
+            className="min-h-12 rounded-xl border border-line bg-white px-4 text-base font-normal transition-colors outline-none hover:border-ink/30 focus:border-brand focus:ring-2 focus:ring-brand/20 aria-[invalid=true]:border-danger"
             inputMode="tel"
             autoComplete="tel"
             aria-invalid={Boolean(error.whatsapp)}
-            aria-describedby={error.whatsapp ? "lead-wa-error" : undefined}
+            aria-describedby={error.whatsapp ? `${id}-wa-error` : undefined}
             {...form.register("whatsapp")}
           />
           {error.whatsapp ? (
-            <span id="lead-wa-error" className="font-normal text-danger" role="alert">
+            <span id={`${id}-wa-error`} className="font-normal text-danger" role="alert">
               {copy.errors.whatsapp}
             </span>
           ) : null}
         </label>
         <fieldset>
           <legend className="text-sm font-semibold">{copy.programs}</legend>
+          <p className="mt-1 text-sm text-muted">{copy.programsHint}</p>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             {programs.map((program) => (
               <label
                 key={program.slug}
-                className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-line px-3 text-base font-normal transition-colors hover:bg-logo-soft/60 has-[:checked]:border-brand has-[:checked]:bg-accent-soft has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand"
+                className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-line bg-white px-3.5 text-base font-normal transition-colors hover:border-ink/30 has-[:checked]:border-brand has-[:checked]:bg-accent-soft has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand"
               >
-                <input type="checkbox" value={program.slug} className="size-5 shrink-0 accent-accent" {...form.register("programs")} />
+                <input type="checkbox" value={program.slug} className="size-5 shrink-0 accent-brand" {...form.register("programs")} />
                 {program.name}
               </label>
             ))}
@@ -130,7 +138,7 @@ export function LeadForm({
           ) : null}
         </fieldset>
         <label className="flex items-start gap-3 text-sm leading-6">
-          <input type="checkbox" className="mt-1 size-5 shrink-0 accent-accent" {...form.register("consent")} />
+          <input type="checkbox" className="mt-1 size-5 shrink-0 accent-brand" {...form.register("consent")} />
           <span>
             {copy.consent}{" "}
             <Link href={localePath(locale, "/privacy")} className="font-semibold underline">
@@ -147,13 +155,22 @@ export function LeadForm({
           Website
           <input tabIndex={-1} autoComplete="off" {...form.register("website")} />
         </label>
+        <Turnstile onToken={setToken} resetKey={attempt} />
         {status === "error" ? (
           <p className="text-sm text-danger" role="alert">
             {copy.errorBody}
+            {whatsappHref ? (
+              <>
+                {" "}
+                <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="font-semibold underline">
+                  {copy.whatsappCta}
+                </a>
+              </>
+            ) : null}
           </p>
         ) : null}
-        <Button type="submit" disabled={form.formState.isSubmitting}>
-          {origin === "whatsapp" && whatsappHref ? copy.submitWhatsapp : copy.submit}
+        <Button type="submit" className="w-full shadow-[0_10px_30px_rgb(37_60_161/0.25)]" disabled={form.formState.isSubmitting}>
+          {form.formState.isSubmitting ? copy.sending : origin === "whatsapp" && whatsappHref ? copy.submitWhatsapp : copy.submit}
         </Button>
         {footer}
       </div>

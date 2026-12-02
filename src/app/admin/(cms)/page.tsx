@@ -1,11 +1,10 @@
 import {
-  BookUser,
+  Inbox,
   CalendarClock,
   CircleCheck,
   FilePen,
   FileText,
   GraduationCap,
-  HeartHandshake,
   ImageOff,
   Megaphone,
   MegaphoneOff,
@@ -34,11 +33,12 @@ function dayLabel(date: Date) {
 }
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
-  await requireUser();
+  const user = await requireUser();
+  const isAdmin = user.role === "admin";
   const { range: requested } = await searchParams;
   const range = (ranges.find((days) => String(days) === requested) ?? 30) as RangeDays;
   const [overview, stats] = await Promise.all([getOverview(range), getDashboardStats()]);
-  const { articles, programs, people, activity, ads, now } = overview;
+  const { articles, programs, leads, activity, ads, now } = overview;
   const today = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" }).format(now);
 
   const bucketMs = activity.bucketDays * 24 * 60 * 60 * 1000;
@@ -56,26 +56,18 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     {
       show: articles.total - articles.ready > 0,
       icon: ImageOff,
-      title: "Add covers and summaries",
-      detail: "Shared links look bare without them",
+      title: "Add cover photos and summaries",
+      detail: "Articles look better in Google and when shared",
       value: articles.total - articles.ready,
       href: "/admin/articles",
     },
     {
       show: !programs.usingFallback && programs.total - programs.live > 0,
       icon: GraduationCap,
-      title: "Unpublished programs",
-      detail: "Hidden from the programs page",
+      title: "Programs not published",
+      detail: "Visitors can't see these yet",
       value: programs.total - programs.live,
       href: "/admin/programs",
-    },
-    {
-      show: people.counsellors - people.onDesk > 0,
-      icon: HeartHandshake,
-      title: "Counsellors off desk",
-      detail: "Students can't book them",
-      value: people.counsellors - people.onDesk,
-      href: "/admin/counsellors",
     },
   ].filter((task) => task.show);
 
@@ -95,10 +87,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </Link>
       </header>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]">
         {/* Main column */}
-        <div className="grid min-w-0 content-start gap-6">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-4">
+        <div className="grid grid-cols-1 min-w-0 content-start gap-6">
+          <div className={cn("grid grid-cols-1 gap-4 sm:grid-cols-2", isAdmin ? "2xl:grid-cols-4" : "2xl:grid-cols-3")}>
             <StatCard
               icon={FileText}
               value={articles.published}
@@ -118,28 +110,36 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               value={programs.live}
               label="Programs live"
               href="/admin/programs"
-              foot={programs.usingFallback ? "Showing built-in copy until imported" : `${programs.averageModules} modules on average`}
+              foot={programs.usingFallback ? "None yet. Add your first program" : `${programs.averageModules} modules on average`}
             />
-            <StatCard
-              icon={BookUser}
-              value={people.tutors}
-              label={people.tutors === 1 ? "Tutor on the site" : "Tutors on the site"}
-              href="/admin/tutors"
-              foot={`${people.onDesk} of ${people.counsellors} counsellors on desk`}
-            />
+            {/* Leads hold personal data, so only admins see them. */}
+            {isAdmin ? (
+              <StatCard
+                icon={Inbox}
+                value={leads.newInRange}
+                label={leads.newInRange === 1 ? "New lead" : "New leads"}
+                href={`/admin/leads?range=${range}`}
+                foot={
+                  <>
+                    <span>In the last {range} days</span>
+                    <Delta value={leads.change} />
+                  </>
+                }
+              />
+            ) : null}
             <StatCard
               icon={Megaphone}
               value={ads.live}
-              label={ads.live === 1 ? "Campaign live" : "Campaigns live"}
+              label={ads.live === 1 ? "Ad live" : "Ads live"}
               href="/admin/ads"
-              foot={`${ads.daysThisMonth} campaign day${ads.daysThisMonth === 1 ? "" : "s"} booked this month`}
+              foot={`${ads.daysThisMonth} ad day${ads.daysThisMonth === 1 ? "" : "s"} booked this month`}
             />
           </div>
 
           <Panel
             id="activity-heading"
             title="Activity"
-            subtitle="Saves across articles, programs, people, and ads"
+            subtitle="How often articles, programs, and ads were updated"
             action={
               <div className="flex items-center gap-3">
                 <p className="text-right">
@@ -152,7 +152,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             }
           >
             {activity.total === 0 ? (
-              <p className="mt-6 rounded-[1.25rem] bg-cms-field px-5 py-14 text-center text-sm text-cms-ink/60">No saves in the last {range} days. Edits show up here as soon as you save.</p>
+              <p className="mt-6 rounded-[1.25rem] bg-cms-field px-5 py-14 text-center text-sm text-cms-ink/60">No changes in the last {range} days. Each time you save an article, program, or ad, it counts here.</p>
             ) : (
               <ActivityChart columns={activity.columns} labels={activityLabels} ticks={activityTicks} />
             )}
@@ -168,7 +168,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             }
           >
             {stats.recent.length === 0 ? (
-              <p className="mt-5 rounded-[1.25rem] bg-cms-field px-5 py-10 text-center text-sm text-cms-ink/60">Edits show up here as soon as you save.</p>
+              <p className="mt-5 rounded-[1.25rem] bg-cms-field px-5 py-10 text-center text-sm text-cms-ink/60">
+                No articles yet. Once you write or edit one, it shows up here.{" "}
+                <Link href="/admin/articles/new" className="font-semibold text-cms-blue hover:underline">
+                  Write your first article
+                </Link>
+              </p>
             ) : (
               <div className="mt-5">
                 {/* Column heads, matching the row grid below. */}
@@ -178,7 +183,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                   <span>Updated</span>
                   <span>Status</span>
                 </div>
-                <ul className="grid gap-1">
+                <ul className="grid grid-cols-1 gap-1">
                   {stats.recent.map((article) => (
                     <li key={article.id}>
                       <Link
@@ -207,7 +212,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </div>
 
         {/* Right column: status, then things to do, then what's coming. */}
-        <aside className="grid content-start gap-8 sm:grid-cols-2 xl:grid-cols-1" aria-label="Status and tasks">
+        <aside className="grid grid-cols-1 content-start gap-8 sm:grid-cols-2 xl:grid-cols-1" aria-label="Status and tasks">
           <div className="sm:col-span-2 xl:col-span-1">
             <ReadinessCard ready={articles.ready} total={articles.total} />
           </div>
@@ -219,7 +224,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 All caught up.
               </p>
             ) : (
-              <ul className="mt-3 grid gap-1">
+              <ul className="mt-3 grid grid-cols-1 gap-1">
                 {tasks.map((task) => (
                   <TaskRow key={task.title} icon={task.icon} title={task.title} detail={task.detail} value={task.value} href={task.href} />
                 ))}
@@ -230,10 +235,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <SideList id="upcoming-heading" title="Coming up" subtitle="Next two weeks">
             {overview.upcoming.length === 0 ? (
               <p className="mt-4 rounded-[1.25rem] border border-dashed border-cms-gray-50 px-5 py-6 text-sm leading-6 text-cms-ink/60">
-                Nothing scheduled. Give an article a future publish date, or book a campaign.
+                Nothing scheduled. Set a future publish date on an article, or schedule an ad, and it shows up here.
               </p>
             ) : (
-              <ul className="mt-3 grid gap-1 xl:border-t xl:border-cms-gray-25 xl:pt-3">
+              <ul className="mt-3 grid grid-cols-1 gap-1 xl:border-t xl:border-cms-gray-25 xl:pt-3">
                 {overview.upcoming.map((item) => (
                   <TaskRow
                     key={`${item.kind}-${item.id}`}

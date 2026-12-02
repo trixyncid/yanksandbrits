@@ -3,10 +3,8 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   BookHeart,
-  BookUser,
   FileText,
   GraduationCap,
-  HeartHandshake,
   House,
   Inbox,
   LayoutGrid,
@@ -39,7 +37,7 @@ type Item = {
   adminOnly?: boolean;
   /** Account lives in the avatar menu on desktop, so the rail skips it. */
   drawerOnly?: boolean;
-  count?: "drafts" | "liveAds" | "unassignedLeads";
+  count?: "drafts" | "liveAds" | "newLeads";
 };
 
 const groups: { label: string | null; items: Item[] }[] = [
@@ -58,14 +56,12 @@ const groups: { label: string | null; items: Item[] }[] = [
   {
     label: "People",
     items: [
-      { href: "/admin/tutors", label: "Tutors", icon: BookUser },
-      { href: "/admin/counsellors", label: "Counsellors", short: "Counsel", icon: HeartHandshake },
     ],
   },
   {
     label: "Growth",
     items: [
-      { href: "/admin/leads", label: "Leads", icon: Inbox, count: "unassignedLeads" },
+      { href: "/admin/leads", label: "Leads", icon: Inbox, count: "newLeads", adminOnly: true },
       { href: "/admin/expos", label: "Expos", icon: Ticket },
       { href: "/admin/ads", label: "Ads", icon: Megaphone, count: "liveAds" },
     ],
@@ -79,9 +75,9 @@ const groups: { label: string | null; items: Item[] }[] = [
   },
 ];
 
-const countTitles = { drafts: "drafts waiting", liveAds: "campaigns live now", unassignedLeads: "leads waiting for a counsellor" };
+const countTitles = { drafts: "drafts waiting", liveAds: "campaigns live now", newLeads: "new leads in the last 24 hours" };
 
-type Props = { isAdmin: boolean; counts: { drafts: number; liveAds: number; unassignedLeads: number } };
+type Props = { isAdmin: boolean; counts: { drafts: number; liveAds: number; newLeads: number } };
 
 function isActive(pathname: string, { href, exact }: Item) {
   return exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
@@ -118,7 +114,7 @@ export function Sidebar({ isAdmin, counts }: Props) {
       </Link>
       <span className="mt-4 h-px w-10 bg-cms-gray-25" aria-hidden="true" />
 
-      <nav aria-label="CMS" className="mt-4 flex w-full flex-1 flex-col items-center gap-3 overflow-y-auto px-2.5">
+      <nav aria-label="CMS" className="mt-4 flex min-h-0 w-full flex-1 flex-col items-center gap-3 overflow-y-auto overscroll-contain px-2.5 [scrollbar-width:thin]">
         {visible.map((group, index) => (
           <ul key={group.label ?? "main"} className={cn("grid w-full gap-1", index > 0 && "border-t border-cms-gray-25/70 pt-3")} aria-label={group.label ?? undefined}>
             {group.items.map((item) => {
@@ -203,7 +199,7 @@ export function MobileBar({ isAdmin, counts }: Props) {
       <Dialog.Root open={open} onOpenChange={setOpen}>
         <Dialog.Trigger className="relative grid size-11 place-items-center rounded-2xl bg-cms-field text-cms-ink" aria-label="Open menu">
           <Menu className="size-5" aria-hidden="true" />
-          {counts.drafts + counts.liveAds + counts.unassignedLeads > 0 ? <span className="absolute top-2 right-2 size-2 rounded-full bg-cms-blue ring-2 ring-cms-field" aria-hidden="true" /> : null}
+          {counts.drafts + counts.liveAds + counts.newLeads > 0 ? <span className="absolute top-2 right-2 size-2 rounded-full bg-cms-blue ring-2 ring-cms-field" aria-hidden="true" /> : null}
         </Dialog.Trigger>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-[var(--z-modal)] bg-cms-navy/40 backdrop-blur-sm" />
@@ -215,7 +211,7 @@ export function MobileBar({ isAdmin, counts }: Props) {
               </Dialog.Close>
             </div>
             <Dialog.Title className="sr-only">Menu</Dialog.Title>
-            <Dialog.Description className="sr-only">CMS sections</Dialog.Description>
+            <Dialog.Description className="sr-only">Dashboard sections</Dialog.Description>
 
             <nav aria-label="CMS" className="grid flex-1 content-start gap-4">
               {groups.map((group) => {
@@ -224,7 +220,7 @@ export function MobileBar({ isAdmin, counts }: Props) {
                 return (
                   <div key={group.label ?? "main"}>
                     {group.label ? <p className="mb-1 px-3 text-[0.68rem] font-semibold tracking-[0.14em] text-cms-ink/45 uppercase">{group.label}</p> : null}
-                    <ul className="grid gap-0.5">
+                    <ul className="grid grid-cols-1 gap-0.5">
                       {items.map((item) => {
                         const active = isActive(pathname, item);
                         const value = item.count ? counts[item.count] : 0;

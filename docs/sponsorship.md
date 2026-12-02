@@ -11,7 +11,7 @@ Ads run in **two places only**:
 1. the **Home hero banner**, as extra slides after the site's own first slide
 2. the **Study abroad university directory**, as sponsored university listings
 
-Nothing else on the site carries advertising: not the header or navigation, the **first** hero slide, the Home page's university section, articles, programs, Expo, the footer, the Contact page, the consultation form or WhatsApp popup, the mobile bottom bar, or the Counsellors and Tutors pages.
+Nothing else on the site carries advertising: not the header or navigation, the **first** hero slide, the Home page's university section, articles, programs, Expo, the footer, the Contact page, the consultation form or WhatsApp popup, or the mobile bottom bar.
 
 No popups, overlays, autoplay, or sticky ads.
 
@@ -41,7 +41,7 @@ Only university advertisers can book the `universities` placement. A university 
 
 ## Creative specs
 
-Upload images in the campaign editor. They are stored by the site and served from its own domain; images hosted elsewhere are blocked by the site's security policy. JPG, PNG, WebP, or AVIF, up to 5 MB. The editor warns when an image is smaller than recommended or a different shape.
+Upload images in the campaign editor. They are stored by the site and served from its own domain; images hosted elsewhere are blocked by the site's security policy. JPG, PNG, WebP, or AVIF, up to 4 MB. The editor warns when an image is smaller than recommended or a different shape.
 
 | Format | Image | Logo |
 |---|---|---|

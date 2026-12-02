@@ -34,17 +34,6 @@ export type TextBlock = {
   body: string;
 };
 
-export type CounsellorContent = {
-  slug: string;
-  name: string;
-  role: string;
-  bio: string;
-  photo: string | null;
-  specialisations: string[];
-  countries: string[];
-  active: boolean;
-};
-
 export type Bundle = {
   seo: Record<string, { title: string; description: string }>;
   a11y: { skip: string; menu: string; close: string };
@@ -52,7 +41,6 @@ export type Bundle = {
     programs: string;
     studyAbroad: string;
     counselling: string;
-    tutors: string;
     expo: string;
     articles: string;
     about: string;
@@ -131,9 +119,6 @@ export type Bundle = {
     title: string;
     body: string;
     steps: { title: string; body: string }[];
-    checksTitle: string;
-    checks: string[];
-    link: string;
   };
   services: { eyebrow: string; title: string; body: string; items: TextBlock[] };
   journey: {
@@ -149,7 +134,6 @@ export type Bundle = {
     }[];
   };
   previews: {
-    tutors: { title: string; body: string; empty: string; link: string };
     stories: { title: string; body: string; empty: string; link: string };
     expo: { title: string; body: string; empty: string; link: string };
     articles: { title: string; body: string; empty: string; link: string };
@@ -157,11 +141,26 @@ export type Bundle = {
   faqIntro: { eyebrow: string; title: string; body: string };
   faqs: FaqContent[];
   finalCta: { title: string; body: string; reassurance: string };
+  /** Label for the strip of program names under the home hero. */
+  trustStrip: string;
+  /** The home "about" card: a here-to-there journey and the free-consultation checklist. */
+  aboutCard: {
+    from: string;
+    fromLabel: string;
+    via: string;
+    to: string;
+    toLabel: string;
+    bookTitle: string;
+    bookChecks: string[];
+    bookCta: string;
+  };
   form: {
     title: string;
     name: string;
     whatsapp: string;
     programs: string;
+    programsHint: string;
+    sending: string;
     consent: string;
     submit: string;
     skip: string;
@@ -232,17 +231,6 @@ export type Bundle = {
     closingCta: string;
     closingVisit: string;
   };
-  counsellingPage: { eyebrow: string; title: string; body: string; blocks: TextBlock[] };
-  counsellorsIntro: {
-    eyebrow: string;
-    title: string;
-    body: string;
-    ask: string;
-    specialisationsLabel: string;
-    countriesLabel: string;
-    statusActive: string;
-    statusAway: string;
-  };
   studyAbroad: { eyebrow: string; title: string; body: string; blocks: TextBlock[] };
   successPage: {
     eyebrow: string;
@@ -254,7 +242,6 @@ export type Bundle = {
     nextTitle: string;
     nextBody: string;
   };
-  tutorsPage: { eyebrow: string; title: string; body: string };
   expoPage: {
     eyebrow: string;
     title: string;

@@ -17,8 +17,8 @@ export function parseModules(value: unknown): ProgramModule[] {
   return parsed.success ? parsed.data.filter((item) => item.title.trim()) : [];
 }
 
-// Bundled copy keeps the site complete before the CMS is seeded, and in builds without a database.
-export function fallbackPrograms(locale: Locale): Program[] {
+// Starting data for `bun run db:seed` only. The site reads programs from the CMS, never from here.
+export function bundledPrograms(locale: Locale): Program[] {
   return getBundledPrograms(locale).map((program) => ({
     ...program,
     syllabus: program.syllabus.map((title) => ({ title, body: "" })),

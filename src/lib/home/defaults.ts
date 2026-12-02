@@ -9,6 +9,7 @@ export function defaultHomeContent(): HomeContent {
   const copy = getBundle("en");
   return {
     hero: {
+      eyebrow: copy.hero.eyebrow,
       title: copy.hero.title,
       highlight: copy.hero.highlight,
       body: copy.hero.body,
@@ -18,7 +19,6 @@ export function defaultHomeContent(): HomeContent {
     },
     features: {
       programs: { title: copy.nav.programs, body: copy.programsIntro.body },
-      counsellors: { title: copy.nav.counselling, body: copy.counsellor.body },
       studyAbroad: { title: copy.nav.studyAbroad, body: copy.services.body },
       more: copy.hero.more,
     },
@@ -34,6 +34,25 @@ export function defaultHomeContent(): HomeContent {
       badgeValue: "",
       badgeLabel: "",
     },
+    promises: [...copy.contact.promises],
+    about: {
+      from: copy.aboutCard.from,
+      fromLabel: copy.aboutCard.fromLabel,
+      via: copy.aboutCard.via,
+      to: copy.aboutCard.to,
+      toLabel: copy.aboutCard.toLabel,
+      bookTitle: copy.aboutCard.bookTitle,
+      bookChecks: [...copy.aboutCard.bookChecks],
+      bookCta: copy.aboutCard.bookCta,
+      steps: copy.contact.steps.map((step) => ({ heading: step.heading, body: step.body })),
+    },
+    services: {
+      eyebrow: copy.services.eyebrow,
+      title: copy.services.title,
+      body: copy.services.body,
+      items: copy.services.items.map((item) => ({ heading: item.heading, body: item.body })),
+    },
+    close: { title: copy.finalCta.title, body: copy.finalCta.body },
     figures: { items: [], note: "" },
     journey: {
       eyebrow: copy.journey.eyebrow,
@@ -44,7 +63,6 @@ export function defaultHomeContent(): HomeContent {
     },
     testimonials: { eyebrow: copy.testimonialsIntro.eyebrow, title: copy.testimonialsIntro.title },
     previews: {
-      tutors: { title: copy.previews.tutors.title, body: copy.previews.tutors.body, link: copy.previews.tutors.link, image: "/images/class.jpg" },
       expo: { title: copy.previews.expo.title, body: copy.previews.expo.body, link: copy.previews.expo.link, image: "/images/london.jpg" },
     },
     articles: { eyebrow: copy.articlesIntro.eyebrow, title: copy.articlesIntro.title, more: copy.articlesIntro.more, viewAll: copy.articlesIntro.viewAll },

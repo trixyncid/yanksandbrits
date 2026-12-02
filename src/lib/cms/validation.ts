@@ -1,7 +1,5 @@
 import { z } from "zod";
 import { isSiteImage } from "@/lib/media/types";
-import { counsellorContentSchema, tutorContentSchema } from "@/lib/people/types";
-import { normalizeWhatsapp } from "@/lib/validation/phone";
 import { docNodeSchema } from "./document";
 
 const optionalText = (max: number) =>
@@ -18,14 +16,14 @@ export const articleInputSchema = z.object({
   slug: z
     .string()
     .trim()
-    .min(1, "Slug is required")
+    .min(1, "Add a web address")
     .max(80)
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers, and single hyphens"),
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use only small letters, numbers, and dashes (e.g. ielts-tips)"),
   excerpt: z.string().trim().max(300),
-  content: docNodeSchema.refine((node) => node.type === "doc", "Content must be a document"),
+  content: docNodeSchema.refine((node) => node.type === "doc", "The article text could not be read. Try again"),
   coverImage: optionalText(500).refine(
     (value) => value === null || /^(https?:\/\/|\/)/i.test(value),
-    "Cover must be an http(s) URL or a site path",
+    "Upload a cover photo or pick one from the library",
   ),
   coverAlt: optionalText(200),
   category: z.string().trim().max(60),
@@ -54,9 +52,9 @@ export const programInputSchema = z.object({
   slug: z
     .string()
     .trim()
-    .min(1, "Slug is required")
+    .min(1, "Add a web address")
     .max(80)
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers, and single hyphens"),
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use only small letters, numbers, and dashes (e.g. ielts-tips)"),
   published: z.boolean(),
   category: z.enum(["language", "academic"]),
   name: z.string().trim().min(1, "Name is required").max(60),
@@ -80,54 +78,23 @@ export const programInputSchema = z.object({
 
 export type ProgramInput = z.input<typeof programInputSchema>;
 
-const personSlug = z
-  .string()
-  .trim()
-  .min(1, "Slug is required")
-  .max(80)
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers, and single hyphens");
-const photo = optionalText(300).refine((value) => value === null || isSiteImage(value), "Upload a photo or pick one from the library");
-
-export const counsellorInputSchema = z.object({
-  id: z.string().min(1).nullable(),
-  slug: personSlug,
-  name: z.string().trim().min(1, "Name is required").max(80),
-  photo,
-  published: z.boolean(),
-  onDesk: z.boolean(),
-  // Private: where new-lead alerts are sent. Empty means no alerts.
-  whatsapp: z
-    .string()
-    .trim()
-    .max(30)
-    .optional()
-    .transform((value, ctx) => {
-      if (!value) return null;
-      const normalized = normalizeWhatsapp(value);
-      if (!normalized) ctx.addIssue({ code: "custom", message: "Use an Indonesian mobile number, such as 0812… or +62 812…" });
-      return normalized;
-    }),
-  content: counsellorContentSchema,
-});
-
-export const tutorInputSchema = z.object({
-  id: z.string().min(1).nullable(),
-  slug: personSlug,
-  name: z.string().trim().min(1, "Name is required").max(80),
-  photo,
-  published: z.boolean(),
-  featured: z.boolean(),
-  programs: z.array(z.string().regex(/^[a-z0-9-]+$/)).max(12),
-  languages: z.array(z.string().trim().min(1).max(40)).max(8),
-  content: tutorContentSchema,
-});
-
-export type CounsellorInput = z.input<typeof counsellorInputSchema>;
-export type TutorInput = z.input<typeof tutorInputSchema>;
-
 /** Flattens zod issues to one message per field, keyed by the full path (e.g. "content.en.role"). */
 export function fieldErrors(issues: z.core.$ZodIssue[]) {
   const errors: Record<string, string> = {};
-  for (const issue of issues) errors[issue.path.join(".") || "form"] ??= issue.message;
+  for (const issue of issues) errors[issue.path.join(".") || "form"] ??= friendlyMessage(issue);
   return errors;
+}
+
+// Zod's built-in messages ("Too big: expected string to have <=160 characters") read like code; custom ones pass through.
+export function friendlyMessage(issue: z.core.$ZodIssue) {
+  const builtIn = /^(Too big|Too small|Invalid)/.test(issue.message);
+  if (!builtIn) return issue.message;
+  if (issue.code === "too_big") return issue.origin === "array" ? `Add no more than ${issue.maximum}` : `Keep it to ${issue.maximum} characters or fewer`;
+  if (issue.code === "too_small") {
+    if (Number(issue.minimum) <= 1) return issue.origin === "array" ? "Add at least one" : "This can't be empty";
+    return issue.origin === "array" ? `Add at least ${issue.minimum}` : `Use at least ${issue.minimum} characters`;
+  }
+  if (issue.code === "invalid_format") return issue.format === "email" ? "Enter a valid email address" : issue.format === "url" ? "Enter a full link starting with https://" : "Check the format";
+  if (issue.code === "invalid_value") return "Pick one of the options";
+  return "Check this field";
 }

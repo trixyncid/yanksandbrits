@@ -47,11 +47,11 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
   const { items, count, pages, now } = await listArticles(state);
 
   return (
-    <div className="max-w-[90rem]">
+    <div className="mx-auto max-w-[100rem]">
       <PageHeader
         eyebrow="Content"
         title="Articles"
-        description="Each language version is its own article with its own slug."
+        description="News, tips, and guides for students and parents. Write a draft, then publish it when it's ready."
         actions={
           <Link href="/admin/articles/new" className={primaryAction}>
             <FilePlus2 className="size-4" aria-hidden="true" />
@@ -84,7 +84,7 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
               Search articles
             </label>
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-cms-ink/60" aria-hidden="true" />
-            <input id="q" name="q" type="search" defaultValue={state.query} placeholder="Title, slug, category" className={cn(controlClass, "w-full py-2 pl-9 sm:w-64")} />
+            <input id="q" name="q" type="search" defaultValue={state.query} placeholder="Search by title or category" className={cn(controlClass, "w-full py-2 pl-9 sm:w-64")} />
           </div>
           <button type="submit" className={secondaryAction}>
             Filter
@@ -102,12 +102,18 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
                   Clear filters
                 </Link>
               ) : (
-                "Create a draft to get started."
+                <>
+                  Share news, tips, and study guides with students and parents.
+                  <br />
+                  <Link href="/admin/articles/new" className={cn(primaryAction, "mt-5")}>
+                    Write your first article
+                  </Link>
+                </>
               )}
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[44rem] text-left text-sm">
               <thead className="border-b border-cms-field bg-cms-field text-xs font-semibold tracking-wide text-cms-ink/60 uppercase">
                 <tr>
@@ -134,7 +140,7 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
                       </Link>
                       <span className="block truncate text-xs text-cms-ink/60">
                         {/* Older Bahasa articles stay in the CMS, but the English-only site never shows them. */}
-                        {article.locale === "id" ? <span className="mr-1.5 rounded-full bg-cms-gray-25 px-1.5 py-px font-semibold text-cms-ink/70">Bahasa · not on site</span> : null}
+                        {article.locale === "id" ? <span className="mr-1.5 rounded-full bg-cms-gray-25 px-1.5 py-px font-semibold text-cms-ink/70">Bahasa Indonesia · not on the site</span> : null}
                         /{article.slug}
                         {article.category ? ` · ${article.category}` : ""}
                       </span>

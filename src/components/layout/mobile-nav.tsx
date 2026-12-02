@@ -30,7 +30,7 @@ export function MobileNav({
   return (
     <Dialog.Root>
       <Dialog.Trigger
-        className="grid size-11 shrink-0 place-items-center rounded-full border border-line text-ink transition-colors hover:bg-logo-soft lg:hidden group-data-[tone=dark]/header:border-white/30 group-data-[tone=dark]/header:text-white group-data-[tone=dark]/header:hover:bg-white/10"
+        className="grid size-11 shrink-0 place-items-center rounded-full border border-line text-ink transition-colors hover:bg-sand lg:hidden"
         aria-label={label}
       >
         <Menu className="size-5" aria-hidden="true" />
@@ -39,7 +39,7 @@ export function MobileNav({
         <Dialog.Overlay className="fixed inset-0 z-[var(--z-modal)] bg-header/55 backdrop-blur-[2px] motion-safe:data-[state=closed]:animate-[hero-fade_200ms_ease_reverse] motion-safe:data-[state=open]:animate-[hero-fade_200ms_ease]" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="fixed inset-y-0 right-0 z-[var(--z-modal)] flex w-full max-w-sm flex-col bg-white shadow-[0_0_60px_rgb(42_45_52/0.25)] motion-safe:data-[state=closed]:animate-[sheet-out_220ms_ease] motion-safe:data-[state=open]:animate-[sheet-in_320ms_cubic-bezier(0.22,1,0.36,1)]"
+          className="fixed inset-y-0 right-0 z-[var(--z-modal)] flex w-full max-w-sm flex-col bg-surface shadow-[0_0_60px_rgb(42_45_52/0.25)] motion-safe:data-[state=closed]:animate-[sheet-out_220ms_ease] motion-safe:data-[state=open]:animate-[sheet-in_320ms_cubic-bezier(0.22,1,0.36,1)]"
         >
           <Dialog.Title className="sr-only">{label}</Dialog.Title>
           <div className="flex h-[var(--header-h)] shrink-0 items-center justify-between border-b border-line px-4">
@@ -48,7 +48,7 @@ export function MobileNav({
                 <Image src="/yb-logo.svg" alt={logoLabel} fill className="object-contain object-left" sizes="116px" />
               </Link>
             </Dialog.Close>
-            <Dialog.Close className="grid size-11 place-items-center rounded-full border border-line transition-colors hover:bg-logo-soft" aria-label={closeLabel}>
+            <Dialog.Close className="grid size-11 place-items-center rounded-full border border-line transition-colors hover:bg-sand" aria-label={closeLabel}>
               <X className="size-5" aria-hidden="true" />
             </Dialog.Close>
           </div>
@@ -59,7 +59,7 @@ export function MobileNav({
             </Suspense>
           </div>
 
-          <div className="grid shrink-0 gap-2 border-t border-line bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <div className="grid shrink-0 gap-2 border-t border-line bg-surface p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
             <Dialog.Close asChild>
               <Link
                 href={cta.href}
@@ -75,7 +75,7 @@ export function MobileNav({
               fallbackHref={cta.href}
               label={whatsapp.label}
               page="mobile-nav"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-line px-6 text-base font-semibold text-ink transition-colors hover:bg-logo-soft"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-ink/20 px-6 text-base font-semibold text-ink transition-colors hover:bg-sand"
             >
               <WhatsappIcon className="size-4" />
               {whatsapp.label}
@@ -95,13 +95,13 @@ function MobileNavBody({ nav, pathname }: { nav: NavModel; pathname: string }) {
   const onNavigate = (label: string) => track({ name: "cta_click", location: "mobile-nav", label });
   const rowClass = (active: boolean) =>
     cn(
-      "flex min-h-13 items-center justify-between gap-3 rounded-2xl px-4 py-3 text-lg font-semibold tracking-tight transition-colors",
-      active ? "bg-accent-soft text-brand" : "text-ink hover:bg-logo-soft/70",
+      "flex min-h-13 items-center justify-between gap-3 border-b border-line px-1 py-3 font-display text-2xl transition-colors",
+      active ? "text-brand" : "text-ink hover:text-brand",
     );
 
   return (
     <nav aria-label={nav.label}>
-      <p className="px-1 text-xs font-semibold tracking-[0.14em] text-logo uppercase">{nav.programs.label}</p>
+      <p className="px-1 text-xs font-semibold tracking-[0.14em] text-brand uppercase">{nav.programs.label}</p>
       <ul className="mt-3 grid grid-cols-2 gap-2">
         {nav.programs.items.map((program) => {
           const active = pathIsCurrent(pathname, program.href);
@@ -113,12 +113,12 @@ function MobileNavBody({ nav, pathname }: { nav: NavModel; pathname: string }) {
                   aria-current={active ? "page" : undefined}
                   onClick={() => onNavigate(program.name)}
                   className={cn(
-                    "flex h-full min-h-20 flex-col justify-between rounded-2xl border p-3.5 transition-colors",
-                    active ? "border-brand bg-accent-soft" : "border-line hover:border-brand/40 hover:bg-logo-soft/50",
+                    "flex h-full min-h-20 flex-col justify-between rounded-md border p-3.5 transition-colors",
+                    active ? "border-brand bg-accent-soft" : "border-line bg-white hover:border-brand/40",
                   )}
                 >
-                  <span className="text-[0.65rem] font-semibold tracking-[0.14em] text-logo uppercase">{program.tag}</span>
-                  <span className={cn("mt-2 text-base leading-tight font-semibold", active ? "text-brand" : "text-ink")}>{program.name}</span>
+                  <span className="text-[0.65rem] font-semibold tracking-[0.14em] text-muted uppercase">{program.tag}</span>
+                  <span className={cn("mt-2 font-display text-lg leading-tight", active ? "text-brand" : "text-ink")}>{program.name}</span>
                 </Link>
               </Dialog.Close>
             </li>
@@ -132,7 +132,7 @@ function MobileNavBody({ nav, pathname }: { nav: NavModel; pathname: string }) {
         </Link>
       </Dialog.Close>
 
-      <ul className="mt-5 grid gap-1 border-t border-line pt-5">
+      <ul className="mt-5 grid border-t border-line">
         {[...nav.links, nav.contact].map((link) => {
           const active = pathIsCurrent(pathname, link.href);
           return (
@@ -148,7 +148,7 @@ function MobileNavBody({ nav, pathname }: { nav: NavModel; pathname: string }) {
         })}
       </ul>
 
-      <p className="mt-7 px-1 text-xs font-semibold tracking-[0.14em] text-logo uppercase">{nav.explore.label}</p>
+      <p className="mt-7 px-1 text-xs font-semibold tracking-[0.14em] text-brand uppercase">{nav.explore.label}</p>
       <ul className="mt-2 grid gap-1">
         {nav.explore.items.map((item) => {
           const Icon = navIcons[item.icon];
@@ -160,9 +160,9 @@ function MobileNavBody({ nav, pathname }: { nav: NavModel; pathname: string }) {
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   onClick={() => onNavigate(item.label)}
-                  className={cn("flex items-center gap-3 rounded-2xl p-2.5 transition-colors", active ? "bg-accent-soft" : "hover:bg-logo-soft/70")}
+                  className={cn("flex items-center gap-3 rounded-md p-2.5 transition-colors", active ? "bg-accent-soft" : "hover:bg-white")}
                 >
-                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft text-brand">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-md border border-line text-brand">
                     <Icon className="size-4" aria-hidden="true" />
                   </span>
                   <span className="min-w-0">

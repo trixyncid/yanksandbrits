@@ -11,6 +11,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
 
   return {
     locale,
-    messages: (await import(`../../messages/${locale}.json`)).default,
+    // Page copy comes from src/content and the CMS, not next-intl catalogs.
+    messages: {},
   };
 });

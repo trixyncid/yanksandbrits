@@ -57,7 +57,7 @@ export function ThankYou({
 
   return (
     <div
-      className="relative overflow-hidden rounded-[var(--radius-card)] bg-white px-5 py-8 text-center sm:px-8"
+      className="relative overflow-hidden rounded-3xl bg-white px-5 py-8 text-center sm:px-8"
       role="status"
     >
       <div className="relative mx-auto grid size-24 place-items-center" aria-hidden="true">
@@ -73,7 +73,7 @@ export function ThankYou({
               />
             ))}
         <motion.span
-          className="grid size-16 place-items-center rounded-full bg-brand text-white shadow-[0_12px_28px_rgb(37_60_161/0.35)]"
+          className="grid size-16 place-items-center rounded-full bg-brand text-white"
           initial={reduce ? false : { scale: 0.4, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: "spring", stiffness: 380, damping: 18 }}
@@ -84,13 +84,13 @@ export function ThankYou({
         </motion.span>
       </div>
 
-      <motion.p className="mt-5 text-2xl font-semibold tracking-tight text-ink" {...rise(0.3)}>
+      <motion.p className="mt-5 font-display text-3xl text-ink" {...rise(0.3)}>
         {messageFor(copy.successTitle, { name: firstName })}
       </motion.p>
       <motion.p className="mx-auto mt-2 max-w-[34ch] text-sm leading-6 text-muted" {...rise(0.4)}>
         {copy.successBody}
       </motion.p>
-      <motion.p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-brand ring-1 ring-brand/15" {...rise(0.5)}>
+      <motion.p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1.5 text-xs font-semibold text-brand" {...rise(0.5)}>
         <Clock className="size-3.5" aria-hidden="true" />
         {copy.successPromise}
       </motion.p>
@@ -102,7 +102,7 @@ export function ThankYou({
               <p className="text-sm font-semibold text-ink" aria-live="polite">
                 {leaving ? copy.redirectingNow : messageFor(copy.redirecting, { seconds: String(seconds) })}
               </p>
-              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-logo-soft" aria-hidden="true">
+              <div className="mt-2 h-1 overflow-hidden rounded-full bg-line" aria-hidden="true">
                 <motion.div
                   className="h-full origin-left rounded-full bg-brand"
                   initial={{ scaleX: 0 }}

@@ -124,12 +124,12 @@ export function ProgramEditor({ initial, images, canDelete }: { initial: Program
   const publicPath = `/programs/${draft.slug || "…"}`;
 
   return (
-    <div onKeyDown={onKeyDown} className="max-w-[90rem]">
+    <div onKeyDown={onKeyDown} className="mx-auto max-w-[100rem]">
       <div className="sticky top-[var(--cms-top)] z-30 -mx-4 mb-6 flex flex-wrap items-center gap-3 border-b border-cms-field bg-cms-field/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-        <div className="flex min-w-0 flex-1 items-center gap-3">
+        <div className="flex min-w-48 flex-1 items-center gap-3">
           <span
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold",
+              "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap",
               draft.published ? "bg-cms-blue-10 text-cms-blue" : "bg-cms-gray-25 text-cms-ink/65",
             )}
           >
@@ -159,8 +159,8 @@ export function ProgramEditor({ initial, images, canDelete }: { initial: Program
         </div>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="grid min-w-0 content-start gap-6">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="grid grid-cols-1 min-w-0 content-start gap-6">
           <Card title="Basics" description="The name and promise shown at the top of the program page and on program cards.">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field id="name" label="Program name" error={errors.name}>
@@ -265,7 +265,7 @@ export function ProgramEditor({ initial, images, canDelete }: { initial: Program
 
         </div>
 
-        <aside className="grid content-start gap-4">
+        <aside className="grid grid-cols-1 content-start gap-4">
           <Section title="Page" defaultOpen>
             {/* The site is English only. Older Bahasa records stay in the CMS but are never shown. */}
             {draft.locale === "id" ? (
@@ -277,7 +277,7 @@ export function ProgramEditor({ initial, images, canDelete }: { initial: Program
                 </button>
               </div>
             ) : null}
-            <Field id="slug" label="Slug" error={errors.slug} hint={<span className="break-all">{publicPath}</span>}>
+            <Field id="slug" label="Web address" error={errors.slug} hint={<span className="break-all">{publicPath}</span>}>
               <Input
                 id="slug"
                 value={draft.slug}
@@ -292,10 +292,10 @@ export function ProgramEditor({ initial, images, canDelete }: { initial: Program
               />
             </Field>
             {draft.id && initial.slug && initial.slug !== draft.slug ? (
-              <p className="rounded-lg bg-warning/10 px-3 py-2 text-xs leading-5 text-warning">Changing the slug breaks links to the old address.</p>
+              <p className="rounded-lg bg-warning/10 px-3 py-2 text-xs leading-5 text-warning">Changing this breaks links people saved to the old address.</p>
             ) : null}
             {draft.id && draft.published && !dirty ? (
-              <a href={publicPath} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm font-semibold text-cms-blue hover:underline">
+              <a href={publicPath} target="_blank" rel="noreferrer" className="inline-flex min-h-6 items-center gap-1.5 py-1 text-sm font-semibold text-cms-blue hover:underline">
                 View on site
                 <ExternalLink className="size-3.5" aria-hidden="true" />
               </a>
@@ -315,16 +315,16 @@ export function ProgramEditor({ initial, images, canDelete }: { initial: Program
               siteImages={images}
               error={errors.image}
             />
-            <Field id="imageAlt" label="Alt text" hint="Leave empty if the image is decorative." error={errors.imageAlt}>
+            <Field id="imageAlt" label="Image description" hint="Describes the image for people who can't see it. Leave empty if it is only decoration." error={errors.imageAlt}>
               <Input id="imageAlt" maxLength={160} value={draft.imageAlt} onChange={(event) => update("imageAlt", event.target.value)} aria-describedby="imageAlt-hint" />
             </Field>
           </Section>
 
-          <Section title="Search engines">
-            <Field id="seoTitle" label="SEO title" error={errors.seoTitle} hint={`${draft.seoTitle.length}/34 · The site name is added after it.`}>
+          <Section title="Google search">
+            <Field id="seoTitle" label="Title in Google" error={errors.seoTitle} hint={`${draft.seoTitle.length}/34 · The site name is added after it.`}>
               <Input id="seoTitle" maxLength={34} value={draft.seoTitle} onChange={(event) => update("seoTitle", event.target.value)} placeholder={draft.name} />
             </Field>
-            <Field id="seoDescription" label="Meta description" error={errors.seoDescription} hint={`${draft.seoDescription.length}/155 · Defaults to the summary.`}>
+            <Field id="seoDescription" label="Description in Google" error={errors.seoDescription} hint={`${draft.seoDescription.length}/155 · Defaults to the summary.`}>
               <Textarea id="seoDescription" rows={3} maxLength={155} value={draft.seoDescription} onChange={(event) => update("seoDescription", event.target.value)} placeholder={draft.summary.slice(0, 155)} />
             </Field>
           </Section>

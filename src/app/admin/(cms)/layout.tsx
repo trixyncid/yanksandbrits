@@ -34,8 +34,9 @@ export default function CmsLayout({ children }: { children: ReactNode }) {
 
 async function Chrome() {
   const user = await requireUser();
-  const { drafts, liveAds, unassignedLeads } = await getShellCounts();
-  const props = { isAdmin: user.role === "admin", counts: { drafts, liveAds, unassignedLeads } };
+  const { drafts, liveAds, newLeads } = await getShellCounts();
+  const isAdmin = user.role === "admin";
+  const props = { isAdmin, counts: { drafts, liveAds, newLeads: isAdmin ? newLeads : 0 } };
   return (
     <>
       <MobileBar {...props} />

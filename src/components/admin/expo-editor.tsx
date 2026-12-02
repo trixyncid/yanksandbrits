@@ -85,7 +85,7 @@ export function ExpoEditor({ initial, images, canDelete }: { initial: ExpoDraft;
   const status = !draft.published ? { label: "Hidden", tone: "muted" as const } : ended ? { label: "Ended", tone: "warning" as const } : draft.startsAt ? { label: "Live", tone: "success" as const } : { label: "Live, no date", tone: "brand" as const };
 
   return (
-    <div onKeyDown={onKeyDown} className="max-w-[90rem]">
+    <div onKeyDown={onKeyDown} className="mx-auto max-w-[100rem]">
       <SaveBar status={status} pending={pending} dirty={dirty} saved={Boolean(draft.updatedAt)}>
         <button type="button" disabled={pending} onClick={() => save(false)} className={secondaryAction}>
           {draft.published ? <EyeOff className="size-4" aria-hidden="true" /> : <Save className="size-4" aria-hidden="true" />}
@@ -97,8 +97,8 @@ export function ExpoEditor({ initial, images, canDelete }: { initial: ExpoDraft;
         </button>
       </SaveBar>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="grid min-w-0 content-start gap-6">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="grid grid-cols-1 min-w-0 content-start gap-6">
           <Card title="Expo" description="What the session is and who it is for. Never promise admission, scores, scholarships, or visas.">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field id="name" label="Name" error={errors.name}>
@@ -111,7 +111,7 @@ export function ExpoEditor({ initial, images, canDelete }: { initial: ExpoDraft;
                   aria-describedby={describedBy("name", errors.name)}
                 />
               </Field>
-              <Field id="slug" label="Slug" hint={<span className="break-all">/expo#{draft.slug || "…"}</span>} error={errors.slug}>
+              <Field id="slug" label="Web address" hint={<span className="break-all">/expo#{draft.slug || "…"}</span>} error={errors.slug}>
                 <Input
                   id="slug"
                   value={draft.slug}
@@ -151,13 +151,13 @@ export function ExpoEditor({ initial, images, canDelete }: { initial: ExpoDraft;
                 <Input id="city" maxLength={60} value={draft.city} onChange={(event) => patch({ city: event.target.value })} />
               </Field>
             </div>
-            <Field id="registerUrl" label="Registration link (optional)" hint="A full https:// sign-up page. Without one, “Register interest” opens the consultation form." error={errors.registerUrl}>
+            <Field id="registerUrl" label="Registration link (optional)" hint="A link to the sign-up page, starting with https://. Without one, “Register interest” opens the consultation form." error={errors.registerUrl}>
               <Input id="registerUrl" type="url" inputMode="url" spellCheck={false} placeholder="https://" value={draft.registerUrl} onChange={(event) => patch({ registerUrl: event.target.value })} aria-invalid={Boolean(errors.registerUrl)} aria-describedby={describedBy("registerUrl", errors.registerUrl, true)} />
             </Field>
           </Card>
         </div>
 
-        <aside className="grid content-start gap-4">
+        <aside className="grid grid-cols-1 content-start gap-4">
           <Section title="Photo" defaultOpen>
             <MediaPicker id="image" label="Photo" spec="Landscape or square, at least 800 wide" ratio={4 / 3} minWidth={800} aspectClass="aspect-[4/3]" value={draft.image} onChange={(image) => patch({ image })} siteImages={images} error={errors.image} />
             <Field id="imageAlt" label="Photo description" hint="For screen readers. Leave empty if it is decoration." error={errors.imageAlt}>
@@ -167,10 +167,10 @@ export function ExpoEditor({ initial, images, canDelete }: { initial: ExpoDraft;
           <Section title="On the site" defaultOpen>
             <p className="flex items-start gap-2.5 text-sm leading-6 text-cms-ink/75">
               <CalendarClock className="mt-0.5 size-4 shrink-0 text-cms-blue" aria-hidden="true" />
-              {draft.startsAt ? `${when.format(new Date(draft.startsAt))} WIB. Dated expos are listed first, soonest first, and drop off after they end.` : "No date yet, so it is listed after dated expos with “Awaiting confirmation”."}
+              {draft.startsAt ? `${when.format(new Date(draft.startsAt))} Medan time. Upcoming expos show first and disappear once they are over.` : "No date yet, so it is listed after dated expos with “Awaiting confirmation”."}
             </p>
             {draft.id && draft.published && !ended ? (
-              <a href={`/expo#${draft.slug}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm font-semibold text-cms-blue hover:underline">
+              <a href={`/expo#${draft.slug}`} target="_blank" rel="noreferrer" className="inline-flex min-h-6 items-center gap-1.5 py-1 text-sm font-semibold text-cms-blue hover:underline">
                 View on site
                 <ExternalLink className="size-3.5" aria-hidden="true" />
               </a>

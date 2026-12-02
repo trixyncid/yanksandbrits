@@ -4,7 +4,7 @@ import { requireUser } from "@/lib/auth/session";
 import { adFormOptions } from "@/lib/cms/ad-form";
 import { todayWib } from "@/lib/cms/ads";
 
-export const metadata: Metadata = { title: "New campaign" };
+export const metadata: Metadata = { title: "New ad" };
 
 // Per-user and behind sign-in: allowed to block (see the CMS layout).
 export const instant = false;

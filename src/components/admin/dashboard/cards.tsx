@@ -130,7 +130,7 @@ export function ReadinessCard({ ready, total }: { ready: number; total: number }
         <p className="mt-5 font-semibold">
           {total === 0 ? "Nothing to check yet" : `${ready} of ${total} article${total === 1 ? "" : "s"}`}
         </p>
-        <p className="mt-1 text-sm leading-5 text-cms-gray-50">Each needs a cover image and a summary for search and social cards.</p>
+        <p className="mt-1 text-sm leading-5 text-cms-gray-50">Each one needs a cover photo and a short summary so it looks good in Google and when shared.</p>
 
         <Link
           href={total === 0 ? "/admin/articles/new" : "/admin/articles"}

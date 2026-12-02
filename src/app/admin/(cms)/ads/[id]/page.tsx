@@ -8,7 +8,7 @@ import { sponsorCopySchema } from "@/lib/sponsors/schema";
 import { isSlotId } from "@/lib/sponsors/slots";
 import { z } from "zod";
 
-export const metadata: Metadata = { title: "Edit campaign" };
+export const metadata: Metadata = { title: "Edit ad" };
 
 // Per-user and behind sign-in: allowed to block (see the CMS layout).
 export const instant = false;

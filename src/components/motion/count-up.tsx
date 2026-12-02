@@ -30,10 +30,7 @@ export function CountUp({ value, className }: { value: string; className?: strin
 
   useEffect(() => {
     const parsed = parseMetric(value);
-    if (!parsed || reduce || !inView) {
-      setDisplay(value);
-      return;
-    }
+    if (!parsed || reduce || !inView) return;
 
     const controls = animate(0, parsed.target, {
       duration: 1.1,
@@ -52,9 +49,10 @@ export function CountUp({ value, className }: { value: string; className?: strin
     return () => controls.stop();
   }, [inView, reduce, value]);
 
+  const animating = Boolean(parseMetric(value)) && !reduce && inView;
   return (
     <span ref={ref} className={className}>
-      {display}
+      {animating ? display : value}
     </span>
   );
 }

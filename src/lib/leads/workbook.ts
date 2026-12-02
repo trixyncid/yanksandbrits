@@ -25,16 +25,12 @@ export type ExportLead = {
   landingPage: string | null;
   device: string | null;
   submissions: number;
-  /** Assignment made in the CMS, if any. */
-  counsellor: { name: string } | null;
-  assignedAt: Date | null;
 };
 
 export type WorkbookInput = {
   leads: ExportLead[];
   /** slug -> display name */
   programs: { slug: string; name: string }[];
-  counsellors: string[];
   generatedAt: Date;
   generatedBy: string;
   /** Plain-language description of the filters, printed on the guide sheet. */
@@ -90,7 +86,7 @@ const columns: Column[] = [
   { key: "name", header: "Name", width: 24 },
   { key: "whatsapp", header: "WhatsApp", width: 19, note: "Click to open a WhatsApp chat." },
   { key: "programs", header: "Programs", width: 28 },
-  { key: "counsellor", header: "Assigned counsellor", width: 22, group: "distribution", note: "Filled from the CMS when the lead was assigned there. Pick from the list to change it here; names come from the Counsellors sheet." },
+  { key: "counsellor", header: "Assigned counsellor", width: 22, group: "distribution", note: "Pick from the list; names come from the Counsellors sheet." },
   { key: "assignedOn", header: "Assigned on", width: 13, group: "distribution", note: "Press Ctrl+; (Cmd+; on Mac) for today's date." },
   { key: "status", header: "Status", width: 20, group: "distribution", note: "Update after every contact. Meanings are on the How to use sheet." },
   { key: "followUp", header: "Next follow-up", width: 14, group: "distribution", note: "Orange when the date has come and the lead is still open." },
@@ -178,8 +174,9 @@ export async function buildLeadsWorkbook(input: WorkbookInput): Promise<Buffer> 
       name: lead.name,
       whatsapp: { text: formatWhatsapp(lead.whatsapp), hyperlink: `https://wa.me/${lead.whatsapp}` },
       programs: lead.programs.map((slug) => programName.get(slug) ?? slug).join(", "),
-      counsellor: lead.counsellor?.name ?? null,
-      assignedOn: lead.assignedAt ? wib(lead.assignedAt) : null,
+      // Distribution happens in the file: the team picks a counsellor from the Counsellors sheet.
+      counsellor: null,
+      assignedOn: null,
       status: "New",
       language: lead.locale === "id" ? "Indonesian" : "English",
       form: lead.origin === "whatsapp" ? "WhatsApp popup" : "Contact page",
@@ -297,7 +294,6 @@ export async function buildLeadsWorkbook(input: WorkbookInput): Promise<Buffer> 
   for (let i = 0; i < COUNSELLOR_ROWS; i++) {
     const r = i + 2;
     const row = team.getRow(r);
-    row.getCell(1).value = input.counsellors[i] ?? null;
     const name = `$A${r}`;
     const blankGuard = (formula: string) => ({ formula: `IF(${name}="","",${formula})` });
     row.getCell(2).value = blankGuard(`COUNTIF(${C},${name})`);
@@ -417,7 +413,7 @@ export async function buildLeadsWorkbook(input: WorkbookInput): Promise<Buffer> 
     ["Includes", `${count} lead${count === 1 ? "" : "s"} · ${input.scope}`],
     ["", ""],
     ["Daily routine", "", "head"],
-    ["1. Assign in the CMS", "Assign leads in CMS > Leads: the counsellor is alerted on WhatsApp and this column fills in on the next export. For leads still blank here, Counsellors > Next in line suggests who has room."],
+    ["1. Assign", "Type your counsellors' names on the Counsellors sheet once, then pick one per lead in Assigned counsellor. Counsellors > Next in line suggests who has room."],
     ["2. Contact fast", "Reply within the hour in office hours. Leads answered the same day convert far better. Red Age means a lead is still New after a day."],
     ["3. Log every touch", "After each call or chat, set Status and a Next follow-up date. Orange follow-up dates are due today or overdue."],
     ["4. Review weekly", "Use Summary for channel, campaign, and program results, and Counsellors for workload and follow-ups due."],

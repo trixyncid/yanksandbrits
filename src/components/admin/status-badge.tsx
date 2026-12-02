@@ -11,7 +11,7 @@ const labels: Record<ArticleState, string> = { draft: "Draft", published: "Publi
 
 export function StatusBadge({ state, className }: { state: ArticleState; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold", styles[state], className)}>
+    <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap", styles[state], className)}>
       <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
       {labels[state]}
     </span>

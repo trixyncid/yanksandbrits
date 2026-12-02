@@ -32,9 +32,8 @@ Copy `.env.example` to `.env.local`.
 | `LEAD_WEBHOOK_URL` | Optional. Also POSTs each new lead as JSON (Slack, email automation). Leads are saved in the database either way |
 | `LEAD_WEBHOOK_SECRET` | Optional bearer token for the webhook |
 | `LEAD_IP_SALT` | Optional salt for hashed visitor IPs used in rate limiting. Defaults to `BETTER_AUTH_SECRET` |
-| `WA_GATEWAY_URL`, `WA_GATEWAY_USERNAME`, `WA_GATEWAY_PASSWORD`, `WA_GATEWAY_DEVICE_ID` | Optional. Self-hosted GOWA gateway that alerts counsellors on WhatsApp when leads are assigned. See [docs/whatsapp-gateway.md](docs/whatsapp-gateway.md) |
 | `NEXT_PUBLIC_GA_ID` | GA4. Loads only after analytics consent |
-| `TURNSTILE_SECRET_KEY` | Reserved. The widget is not mounted until a site key is added |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile bot check on the lead forms. Set both to turn it on; the server then rejects leads without a valid token |
 | `DATABASE_URL` | PostgreSQL for the CMS |
 | `BETTER_AUTH_SECRET` | Signs CMS sessions. Required at runtime |
 | `BETTER_AUTH_URL` | Public origin of the app, for example `http://localhost:3000` |
@@ -52,7 +51,8 @@ First run:
 cp .env.example .env.local      # set DATABASE_URL, BETTER_AUTH_SECRET, BETTER_AUTH_URL, ADMIN_*
 bun install                     # also runs `prisma generate`
 bun run db:migrate              # creates the tables
-bun run db:seed                 # first admin, plus the bundled programs and sample counsellors
+bun run db:seed                 # first admin, plus the starting programs, homepage, expos, and FAQ
+SEED_ONLY=programs,faqs bun run db:seed   # only some steps (admin, programs, home, expos, faqs)
 bun dev                         # open /admin/login
 ```
 
@@ -68,7 +68,6 @@ Generate the secret with `openssl rand -base64 32`. Remove `ADMIN_PASSWORD` from
 | `/admin/programs` | Editors, admins | Order programs, publish or hide them |
 | `/admin/programs/new`, `/admin/programs/[id]` | Editors, admins (delete: admins) | Name, headline, facts, outcomes, learning path, image, SEO |
 | `/admin/testimonials` | Editors, admins (delete: admins) | Quotes for the home page, with optional photo, order, publish or hide. Publish only with written consent |
-| `/admin/tutors`, `/admin/counsellors` | Editors, admins (delete: admins) | Profiles with photo upload, English text, order, publish or hide |
 | `/admin/stories` | Editors, admins (delete: admins) | Student stories for `/success-stories`: quote, story, program, score before and after, destination, intake, photo, featured. Cannot be published until written consent is recorded |
 | `/admin/faqs` | Editors, admins (delete: admins) | Questions for `/faq`, grouped by category. Choose program pages to show them on, and which appear on the Contact page |
 | `/admin/expos` | Editors, admins (delete: admins) | The lineup on `/expo`: date and time (empty = awaiting confirmation), venue, topics, photo, optional registration link, order, publish or hide. The next dated expo also shows on the home page |
@@ -83,21 +82,15 @@ How it fits together:
 - New articles are English. Older Bahasa articles stay in the CMS, marked "Bahasa · not on site", until they are translated and switched to English or deleted. `(locale, slug)` is unique.
 - A published article with a future date counts as scheduled.
 - Editors and admins can both publish. Only an admin or the author can delete an article. Removing a user keeps their articles without an author.
-- Images are uploaded in the CMS (JPG, PNG, WebP, or AVIF, up to 5 MB). They are stored in Postgres and served from `/media/<id>` with a one-year immutable cache, so they pass the same-origin image policy and work on hosts with a read-only filesystem. Files under `public/images` can also be picked from the library. Article inline images still take a URL.
+- Images are uploaded in the CMS (JPG, PNG, WebP, or AVIF, up to 4 MB). They are stored in Postgres and served from `/media/<id>` with a one-year immutable cache, so they pass the same-origin image policy and work on hosts with a read-only filesystem. Files under `public/images` can also be picked from the library. Article inline images still take a URL.
 
 Programs:
 
 - The public site reads programs through `getPrograms(locale)` in `src/lib/programs`. It feeds the nav, footer, home showcase, program list, program pages, and the lead form options.
 - Results are cached with the `programs` tag. Saving, hiding, reordering, or deleting a program in the CMS refreshes every page that uses them.
-- If `DATABASE_URL` is empty, the database is unreachable, or the `program` table is empty, the site falls back to the bundled copy in `src/content`. `bun run db:seed` imports that copy into the CMS once.
+- Programs come only from the CMS. If `DATABASE_URL` is empty, the database is unreachable, or no program is published, the site shows no programs. `src/content` holds the starting copy that `bun run db:seed` imports once; the site never reads programs from it.
 - Build with `DATABASE_URL` set so the prerendered program pages use CMS content. Programs created after a build render on first request.
-- FAQ targeting still uses the four bundled slugs. A new program shows the general FAQs. Sponsored campaigns can target any program from the CMS.
-
-Tutors and counsellors:
-
-- One record per person; role, bio, and lists are written in English. Older records may still hold Bahasa text, which is ignored and dropped on the next save.
-- `getCounsellors` and `getTutors` in `src/lib/people` are cached with the `counsellors` and `tutors` tags. Until the CMS has counsellors, the Counselling page shows the bundled samples. The Tutors page shows its "coming soon" gallery until a tutor is published.
-- Tutor profile pages (`/tutors/[slug]`) read the tutor at request time. Their slugs are not prerendered, and in Next.js 16.4 the first render of such a page after a CMS save could still see the previous cached list. Program pages do the same lookup when the cached list misses a slug.
+- FAQs and sponsored campaigns can target any program in the CMS. A program page shows its own questions first, then the general ones.
 
 Ads:
 
@@ -130,15 +123,11 @@ It is safe to run again; files already in Spaces are skipped.
 
 The home page has no hard-coded content: it reads the `home` record in `site_content` (Homepage editor), plus programs, testimonials, published articles, the next expo, and hero ads. `/expo` reads its lineup from the `expo` table; `/expo/<slug>` redirects to that expo's section. A section with nothing in the CMS is left out, never filled with samples. `bun run db:seed` stores the starting homepage content once.
 
-Page copy lives in `src/content/en.ts`. `messages/en.json` is the same object for `next-intl`. Regenerate it after a copy edit:
-
-```bash
-bun -e 'import { en } from "./src/content/en.ts"; await Bun.write("messages/en.json", JSON.stringify(en, null, 2) + "\n");'
-```
+Page copy that is not in the CMS lives in `src/content/en.ts`. `next-intl` is used only for routing, so there are no message catalogs to keep in step.
 
 The app still has an internal `[locale]` route segment and passes `locale` around, but its only value is `en` and it never appears in a URL.
 
-Programs, FAQs, tutors, articles, expos, stories, and partners are read through `src/lib/content`. Pages do not import the content files directly. The CMS (see above) will replace these reads one model at a time, starting with articles.
+Programs, FAQs, articles, expos, stories, and partners are read through `src/lib/content`. Pages do not import the content files directly. The CMS (see above) will replace these reads one model at a time, starting with articles.
 
 ## Measurement
 

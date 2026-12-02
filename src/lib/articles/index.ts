@@ -60,7 +60,8 @@ export async function getPublishedArticles(limit?: number): Promise<ArticleSumma
     return rows.map(toSummary);
   } catch (error) {
     console.error("[articles] Not shown:", error instanceof Error ? error.message : error);
-    return [];
+    // Re-thrown, not returned empty: an empty result would be cached and blank the site for hours.
+    throw error;
   }
 }
 
@@ -79,7 +80,8 @@ export async function getPublishedArticle(slug: string): Promise<PublishedArticl
     });
     if (!row) return null;
     return { ...toSummary(row), contentHtml: row.contentHtml, seoTitle: row.seoTitle, seoDescription: row.seoDescription, noindex: row.noindex };
-  } catch {
-    return null;
+  } catch (error) {
+    console.error("[articles] Could not read an article:", error instanceof Error ? error.message : error);
+    throw error;
   }
 }

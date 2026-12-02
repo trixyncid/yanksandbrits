@@ -22,7 +22,7 @@ export const adInputSchema = z
     slug: z
       .string()
       .trim()
-      .min(1, "Campaign id is required")
+      .min(1, "Add a tracking name")
       .max(60)
       .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Lowercase letters, numbers, and hyphens"),
     advertiser: z.string().trim().min(1, "Advertiser is required").max(80),
@@ -36,7 +36,7 @@ export const adInputSchema = z
     endsOn: day,
     active: z.boolean(),
     weight: z.number().int().min(1).max(100),
-    href: z.url({ protocol: /^https$/, error: "Use a full https:// link" }),
+    href: z.url({ protocol: /^https$/, error: "Use a full link starting with https://" }),
     image: art,
     logo: art,
     // English only. Older campaigns may also hold `id` (Bahasa) copy; parsing drops it.
@@ -47,7 +47,7 @@ export const adInputSchema = z
     // Both placements are image-led: a hero slide and a university listing.
     if (ad.slots.length && !ad.image) ctx.addIssue({ code: "custom", path: ["image"], message: "Upload a banner image" });
     if (ad.slots.includes("universities") && (ad.kind !== "university" || !ad.country)) {
-      ctx.addIssue({ code: "custom", path: ["country"], message: "The Study abroad listing needs a university with a country" });
+      ctx.addIssue({ code: "custom", path: ["country"], message: "To appear on Study abroad, the ad needs a university and its country" });
     }
   });
 

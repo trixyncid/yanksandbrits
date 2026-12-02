@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ArticleEditor } from "@/components/admin/editor/article-editor";
 import { requireUser } from "@/lib/auth/session";
+import { listSiteImages } from "@/lib/cms/programs";
 import { getCategories } from "@/lib/cms/articles";
 import { emptyDoc } from "@/lib/cms/document";
 
@@ -11,11 +12,12 @@ export const instant = false;
 
 export default async function NewArticlePage() {
   const user = await requireUser();
-  const categories = await getCategories();
+  const [categories, images] = await Promise.all([getCategories(), listSiteImages()]);
 
   return (
     <ArticleEditor
       categories={categories}
+      images={images}
       canDelete={false}
       initial={{
         id: null,

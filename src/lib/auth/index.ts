@@ -25,7 +25,8 @@ export const auth = betterAuth({
       role: { type: ["admin", "editor"], required: false, defaultValue: "editor", input: false },
     },
   },
-  rateLimit: { enabled: true, window: 60, max: 20 },
+  // Stored in the database: on Vercel each instance has its own memory, so an in-memory count barely limits anything.
+  rateLimit: { enabled: true, window: 60, max: 20, storage: "database" },
   plugins: [nextCookies()],
 });
 

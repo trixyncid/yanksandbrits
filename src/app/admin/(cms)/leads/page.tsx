@@ -1,17 +1,16 @@
-import { ChevronLeft, ChevronRight, CircleAlert, Download, Inbox, Search, Send } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Inbox, Search } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Input, Select } from "@/components/admin/field";
 import { LeadsTable, type LeadRow } from "@/components/admin/leads/leads-table";
 import { PageHeader, panel, secondaryAction } from "@/components/admin/page-header";
-import { requireUser } from "@/lib/auth/session";
+import { requireAdmin } from "@/lib/auth/session";
 import { formatDateTime, relativeTime } from "@/lib/cms/format";
-import { assignableCounsellors, leadFacets, listLeads } from "@/lib/cms/leads";
-import { describeLeadFilters, facetKeys, filtersQuery, originLabels, parseLeadFilters, UNASSIGNED, type LeadFilters } from "@/lib/leads/filters";
+import { leadFacets, listLeads } from "@/lib/cms/leads";
+import { describeLeadFilters, facetKeys, filtersQuery, originLabels, parseLeadFilters, type LeadFilters } from "@/lib/leads/filters";
 import { getPrograms } from "@/lib/programs";
 import { cn } from "@/lib/utils";
 import { formatWhatsapp } from "@/lib/validation/phone";
-import { gatewayStatus, type GatewayStatus } from "@/lib/whatsapp/gateway";
 
 export const metadata: Metadata = { title: "Leads" };
 
@@ -26,10 +25,11 @@ const rangeOptions = [
 ];
 
 export default async function LeadsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  await requireUser();
+  // Names and phone numbers: admins only.
+  await requireAdmin();
   const filters = parseLeadFilters(await searchParams);
-  const [{ rows, total, unassigned, pages }, programs, counsellors, gateway] = await Promise.all([listLeads(filters), getPrograms("en"), assignableCounsellors(), gatewayStatus()]);
-  const facets = await leadFacets(filters, programs, counsellors);
+  const [{ rows, total, pages }, programs] = await Promise.all([listLeads(filters), getPrograms("en")]);
+  const facets = await leadFacets(filters, programs);
   const programName = new Map(programs.map((program) => [program.slug, program.name]));
   const now = new Date();
   const columnFilters = facetKeys.some((key) => filters[key].length);
@@ -48,14 +48,6 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
     received: relativeTime(lead.createdAt, now),
     receivedAt: formatDateTime(lead.createdAt),
     submissions: lead.submissions,
-    counsellor: lead.counsellor,
-    alert: !lead.counsellor
-      ? null
-      : lead.notifiedAt
-        ? { state: "sent", detail: `Alerted on WhatsApp ${formatDateTime(lead.notifiedAt)}` }
-        : lead.notifyError
-          ? { state: "failed", detail: lead.notifyError }
-          : { state: "pending", detail: "No alert recorded yet." },
   }));
 
   return (
@@ -63,7 +55,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
       <PageHeader
         eyebrow="Growth"
         title="Leads"
-        description="Consultation requests from the website. Tick leads to assign them to a counsellor, who is alerted on WhatsApp. Filter and sort any column as in Excel."
+        description="People who asked for a consultation on the website. Open one to see their details, or message them on WhatsApp right from the list. Click a column heading to sort or filter."
         actions={
           total > 0 ? (
             <a href={`/admin/leads/export${filtersQuery(filters, { page: 1 })}`} className={secondaryAction} download>
@@ -73,8 +65,6 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
           ) : null
         }
       />
-
-      <GatewayNote status={gateway} />
 
       <form method="get" className={cn(panel, "mb-5 grid gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_12rem_auto] sm:items-end")}>
         {/* Column filters and sort live in the URL too; keep them when searching. */}
@@ -117,7 +107,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
             </span>
             <p className="mt-4 font-semibold">{filtered ? "No leads match these filters" : "No leads yet"}</p>
             <p className="mx-auto mt-1 max-w-[46ch] text-sm leading-6 text-cms-ink/60">
-              {filtered ? "Try a longer date range or a different search." : "Requests from the Contact page and the WhatsApp popup land here as soon as they are sent."}
+              {filtered ? "Try a longer date range or a different search." : "When someone fills in the form on the Contact page or the WhatsApp pop-up, they appear here straight away."}
             </p>
           </div>
         </section>
@@ -126,53 +116,22 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-6 pt-5 pb-2 text-sm text-cms-ink/60">
             <p>
               <span className="font-semibold text-cms-ink tabular-nums">{total.toLocaleString("en")}</span> lead{total === 1 ? "" : "s"}
-              {unassigned > 0 ? (
-                <>
-                  {" · "}
-                  <Link href={`/admin/leads${filtersQuery(filters, { counsellor: [UNASSIGNED], page: 1 })}`} className="font-semibold text-warning hover:underline">
-                    {unassigned} unassigned
-                  </Link>
-                </>
-              ) : total > 0 ? (
-                " · all assigned"
-              ) : null}
             </p>
             {columnFilters ? (
               <p className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-cms-blue-10 px-2.5 py-0.5 text-xs font-semibold text-cms-blue">{describeLeadFilters(filters, programs, counsellors).split(" · ").slice(1).join(" · ")}</span>
-                <Link href={`/admin/leads${filtersQuery(filters, { program: [], channel: [], origin: [], counsellor: [], page: 1 })}`} className="text-xs font-semibold hover:text-cms-blue">
+                <span className="rounded-full bg-cms-blue-10 px-2.5 py-0.5 text-xs font-semibold text-cms-blue">{describeLeadFilters(filters, programs).split(" · ").slice(1).join(" · ")}</span>
+                <Link href={`/admin/leads${filtersQuery(filters, { program: [], channel: [], origin: [], page: 1 })}`} className="text-xs font-semibold hover:text-cms-blue">
                   Clear column filters
                 </Link>
               </p>
             ) : null}
           </div>
           {/* Keyed by the view, so a new filter or page starts with nothing ticked. */}
-          <LeadsTable key={filtersQuery(filters)} rows={tableRows} filters={filters} facets={facets} counsellors={counsellors} />
-          {total === 0 ? <p className="px-6 pt-2 pb-8 text-center text-sm text-cms-ink/60">No leads match these column filters.</p> : null}
+          <LeadsTable rows={tableRows} filters={filters} facets={facets} />
+          {total === 0 ? <p className="px-6 pt-2 pb-8 text-center text-sm text-cms-ink/60">No leads match these filters. Clear a filter to see more.</p> : null}
           {pages > 1 ? <Pagination filters={filters} page={page} pages={pages} /> : null}
         </section>
       )}
-    </div>
-  );
-}
-
-function GatewayNote({ status }: { status: GatewayStatus }) {
-  if (status.state === "connected") {
-    return (
-      <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-semibold text-cms-blue ring-1 ring-cms-blue/15">
-        <Send className="size-3.5" aria-hidden="true" />
-        WhatsApp alerts are on
-      </p>
-    );
-  }
-  return (
-    <div className="mb-4 flex items-start gap-3 rounded-2xl bg-white px-4 py-3 text-sm ring-1 ring-warning/25">
-      <CircleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
-      <p className="leading-6 text-cms-ink/75">
-        <span className="font-semibold text-cms-ink">{status.state === "not-configured" ? "WhatsApp alerts are not set up." : "WhatsApp alerts are not working."}</span>{" "}
-        {status.state === "problem" ? `${status.message} ` : ""}
-        You can still assign leads; you will get a link to send each alert from your own WhatsApp.
-      </p>
     </div>
   );
 }

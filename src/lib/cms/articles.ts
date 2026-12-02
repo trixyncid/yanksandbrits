@@ -6,7 +6,7 @@ import type { CmsUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { docText, readingMinutes, sanitizeDoc, wordCount, type DocNode } from "./document";
 import { articleExtensions } from "./extensions";
-import { articleInputSchema, type ArticleInput } from "./validation";
+import { articleInputSchema, friendlyMessage, type ArticleInput } from "./validation";
 
 export type ArticleFilter = "all" | "draft" | "published" | "scheduled";
 
@@ -126,7 +126,7 @@ export async function saveArticle(user: CmsUser, raw: ArticleInput): Promise<Sav
     const fieldErrors: Record<string, string> = {};
     for (const issue of parsed.error.issues) {
       const key = String(issue.path[0] ?? "form");
-      fieldErrors[key] ??= issue.message;
+      fieldErrors[key] ??= friendlyMessage(issue);
     }
     return { ok: false, message: "Check the highlighted fields.", fieldErrors };
   }
@@ -138,7 +138,7 @@ export async function saveArticle(user: CmsUser, raw: ArticleInput): Promise<Sav
   try {
     contentHtml = renderToHTMLString({ content, extensions: articleExtensions });
   } catch {
-    return { ok: false, message: "The article body contains content the editor does not support." };
+    return { ok: false, message: "Part of the article can't be saved. Remove anything pasted from another app, then try again." };
   }
 
   const text = docText(content);
@@ -150,7 +150,7 @@ export async function saveArticle(user: CmsUser, raw: ArticleInput): Promise<Sav
     select: { id: true },
   });
   if (clash) {
-    return { ok: false, message: "Another article already uses this slug.", fieldErrors: { slug: "Slug is taken for this language" } };
+    return { ok: false, message: "Another article already uses this web address. Try a different one.", fieldErrors: { slug: "Another article already uses this web address" } };
   }
 
   const data = {
@@ -174,7 +174,7 @@ export async function saveArticle(user: CmsUser, raw: ArticleInput): Promise<Sav
 
   if (input.id) {
     const existing = await db.article.findUnique({ where: { id: input.id }, select: { id: true } });
-    if (!existing) return { ok: false, message: "This article no longer exists." };
+    if (!existing) return { ok: false, message: "This article has been deleted. Refresh the page to see the latest list." };
     const saved = await db.article.update({ where: { id: input.id }, data, select: savedSelect });
     return savedResult(saved);
   }
@@ -194,7 +194,7 @@ function savedResult(saved: { id: string; updatedAt: Date; publishedAt: Date | n
 
 export async function deleteArticle(user: CmsUser, id: string) {
   const article = await db.article.findUnique({ where: { id }, select: { authorId: true } });
-  if (!article) return { ok: false as const, message: "This article no longer exists." };
+  if (!article) return { ok: false as const, message: "This article has been deleted. Refresh the page to see the latest list." };
   if (user.role !== "admin" && article.authorId !== user.id) {
     return { ok: false as const, message: "Only an admin or the author can delete this article." };
   }

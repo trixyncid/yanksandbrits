@@ -10,7 +10,9 @@ import { useToast } from "./toast";
 export function LoginForm({ next }: { next: string }) {
   const router = useRouter();
   const toast = useToast();
-  const [failed, setFailed] = useState(false);
+  // Shown in the form, not as a toast: a toast would outlive the page and still be up after a successful retry.
+  const [error, setError] = useState<string | null>(null);
+  const failed = error !== null;
   const [pending, setPending] = useState(false);
   const [reveal, setReveal] = useState(false);
   const [capsLock, setCapsLock] = useState(false);
@@ -19,20 +21,15 @@ export function LoginForm({ next }: { next: string }) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     setPending(true);
-    setFailed(false);
-    const { error } = await authClient.signIn.email({
+    setError(null);
+    const { error: signInError } = await authClient.signIn.email({
       email: String(form.get("email") ?? ""),
       password: String(form.get("password") ?? ""),
       rememberMe: form.get("remember") === "on",
     });
-    if (error) {
+    if (signInError) {
       setPending(false);
-      setFailed(true);
-      toast(
-        error.status === 429
-          ? { tone: "error", title: "Too many attempts", text: "Wait a minute, then try again." }
-          : { tone: "error", title: "Couldn’t sign you in", text: "That email and password do not match an account." },
-      );
+      setError(signInError.status === 429 ? "Too many attempts. Wait a minute, then try again." : "That email and password do not match an account.");
       return;
     }
     toast({ tone: "success", title: "Signed in", text: "Welcome back. Opening your dashboard." });
@@ -81,6 +78,12 @@ export function LoginForm({ next }: { next: string }) {
           </p>
         ) : null}
       </Field>
+      {error ? (
+        <p role="alert" className="flex items-start gap-2 rounded-xl bg-danger/5 px-3.5 py-3 text-sm font-semibold text-danger">
+          <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          {error}
+        </p>
+      ) : null}
       <label className="flex items-center gap-2.5 text-sm text-cms-ink/65">
         <input type="checkbox" name="remember" defaultChecked className="size-4 rounded border-cms-field accent-cms-blue" />
         Keep me signed in on this device

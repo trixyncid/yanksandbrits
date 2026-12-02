@@ -24,7 +24,7 @@ export default async function TestimonialsPage() {
       <PageHeader
         eyebrow="Content"
         title="Testimonials"
-        description="Quotes on the home page, in this order. The section is hidden until at least one is live."
+        description="Short quotes from students and parents, shown on the home page in this order. The section stays hidden until one is published."
         actions={
           <Link href="/admin/testimonials/new" className={primaryAction}>
             <MessageSquarePlus className="size-4" aria-hidden="true" />
@@ -37,7 +37,10 @@ export default async function TestimonialsPage() {
         <section className={panel}>
           <div className="px-6 py-16 text-center">
             <p className="font-semibold">No testimonials yet</p>
-            <p className="mx-auto mt-1 max-w-[46ch] text-sm leading-6 text-cms-ink/60">Add a quote once a student or parent has agreed in writing. The home page shows this section only when one is live.</p>
+            <p className="mx-auto mt-1 max-w-[46ch] text-sm leading-6 text-cms-ink/60">Add a quote once a student or parent has agreed in writing. The home page shows this section as soon as one is published.</p>
+            <Link href="/admin/testimonials/new" className={cn(primaryAction, "mt-5")}>
+              Add a testimonial
+            </Link>
           </div>
         </section>
       ) : (
@@ -46,7 +49,7 @@ export default async function TestimonialsPage() {
             <span className="font-semibold text-cms-ink tabular-nums">{rows.length}</span> testimonial{rows.length === 1 ? "" : "s"} · <span className="tabular-nums">{live}</span> live
           </p>
           {/* Scrolls sideways on narrow screens; the actions menu renders in a portal, so it is never clipped. */}
-          <div className="overflow-x-auto pb-2">
+          <div className="relative overflow-x-auto pb-2">
             <table className="w-full min-w-[46rem] border-separate border-spacing-0">
               <thead>
                 <tr className="[&>th]:border-b [&>th]:border-cms-gray-25">

@@ -170,7 +170,7 @@ export function TopBar({
             name="q"
             defaultValue={current}
             type="search"
-            placeholder="Search articles, programs, people…"
+            placeholder="Search articles, programs, ads…"
             className="h-12 w-full rounded-2xl bg-white pr-12 pl-5 text-sm shadow-[0_1px_2px_rgb(13_21_56/0.06)] ring-1 ring-cms-gray-25/80 outline-none placeholder:text-cms-ink/45 focus:ring-3 focus:ring-cms-blue/25"
           />
           <Search className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-cms-ink/45" aria-hidden="true" />

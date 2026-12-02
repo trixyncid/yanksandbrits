@@ -49,12 +49,12 @@ const ease = [0.22, 1, 0.36, 1] as const;
 function ActiveSpot({ active }: { active: boolean }) {
   const reduce = useReducedMotion();
   return (
-    <span className="pointer-events-none absolute inset-x-2.5 -bottom-0.5 h-1 xl:inset-x-3" aria-hidden="true">
+    <span className="pointer-events-none absolute inset-x-2.5 -bottom-px h-0.5 xl:inset-x-3" aria-hidden="true">
       {active ? (
         reduce ? (
-          <span className="absolute inset-0 rounded-full bg-brand group-data-[tone=dark]/header:bg-white" />
+          <span className="absolute inset-0 bg-brand" />
         ) : (
-          <motion.span layoutId="nav-spot" className="absolute inset-0 rounded-full bg-brand group-data-[tone=dark]/header:bg-white" transition={{ type: "spring", stiffness: 420, damping: 34 }} />
+          <motion.span layoutId="nav-spot" className="absolute inset-0 bg-brand" transition={{ type: "spring", stiffness: 420, damping: 34 }} />
         )
       ) : null}
     </span>
@@ -63,10 +63,10 @@ function ActiveSpot({ active }: { active: boolean }) {
 
 const itemClass = (active: boolean) =>
   cn(
-    "relative inline-flex min-h-10 items-center gap-1 rounded-full px-2.5 text-sm whitespace-nowrap transition-colors xl:px-3",
+    "relative inline-flex min-h-10 items-center gap-1 rounded-md px-2.5 text-[0.95rem] whitespace-nowrap transition-colors xl:px-3",
     active
-      ? "font-semibold text-ink group-data-[tone=dark]/header:text-white"
-      : "font-medium text-muted hover:bg-logo-soft/70 hover:text-ink group-data-[tone=dark]/header:text-white/80 group-data-[tone=dark]/header:hover:bg-white/10 group-data-[tone=dark]/header:hover:text-white",
+      ? "font-semibold text-ink"
+      : "font-medium text-muted hover:text-ink",
   );
 
 function Dropdown({
@@ -103,7 +103,7 @@ function Dropdown({
     >
       <button
         type="button"
-        className={cn(itemClass(active), open && !active && "bg-logo-soft/70 text-ink group-data-[tone=dark]/header:bg-white/10 group-data-[tone=dark]/header:text-white")}
+        className={cn(itemClass(active), open && !active && "text-ink")}
         aria-expanded={open}
         aria-controls={id}
         onClick={() => (open ? onClose("click") : onOpen("click"))}
@@ -122,7 +122,7 @@ function Dropdown({
             exit={reduce ? undefined : { opacity: 0, y: -6 }}
             transition={{ duration: 0.18, ease }}
           >
-            <div className="overflow-hidden rounded-[1.5rem] border border-line bg-white shadow-[0_24px_60px_rgb(42_45_52/0.16)]">{children}</div>
+            <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-[0_24px_60px_rgb(25_27_34/0.12)]">{children}</div>
           </motion.div>
         ) : null}
       </AnimatePresence>
@@ -217,10 +217,10 @@ export function SiteNav({ nav }: { nav: NavModel }) {
                   <Link
                     href={program.href}
                     aria-current={active ? "page" : undefined}
-                    className={cn("group flex h-full flex-col rounded-2xl p-4 transition-colors", active ? "bg-accent-soft" : "hover:bg-logo-soft/70")}
+                    className={cn("group flex h-full flex-col rounded-md p-4 transition-colors", active ? "bg-accent-soft" : "hover:bg-surface")}
                   >
-                    <span className="text-[0.7rem] font-semibold tracking-[0.14em] text-logo uppercase">{program.tag}</span>
-                    <span className="mt-1 inline-flex items-center gap-1.5 text-base font-semibold tracking-tight text-ink group-hover:text-brand">
+                    <span className="text-[0.7rem] font-semibold tracking-[0.14em] text-brand uppercase">{program.tag}</span>
+                    <span className="mt-1.5 inline-flex items-center gap-1.5 font-display text-lg text-ink group-hover:text-brand">
                       {program.name}
                       <ArrowRight className="size-3.5 -translate-x-1 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" aria-hidden="true" />
                     </span>
@@ -236,16 +236,15 @@ export function SiteNav({ nav }: { nav: NavModel }) {
               </Link>
             </li>
           </ul>
-          <div className="relative flex flex-col overflow-hidden bg-brand p-6 text-white">
-            <div className="pointer-events-none absolute -right-10 -bottom-12 size-40 rounded-full bg-white/10" aria-hidden="true" />
-            <span className="grid size-10 place-items-center rounded-full bg-white/15">
+          <div className="relative flex flex-col overflow-hidden bg-header p-6 text-white">
+            <span className="grid size-10 place-items-center rounded-md border border-white/20">
               <WhatsappIcon className="size-4" />
             </span>
-            <p className="mt-4 text-lg leading-snug font-semibold tracking-tight">{nav.programs.help.title}</p>
+            <p className="mt-4 font-display text-xl leading-snug">{nav.programs.help.title}</p>
             <p className="mt-2 text-sm leading-6 text-white/80">{nav.programs.help.body}</p>
             <Link
               href={nav.programs.help.href}
-              className="relative mt-auto inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-brand transition-transform hover:-translate-y-0.5"
+              className="relative mt-6 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-ink transition-colors hover:bg-accent-soft"
               onClick={() => track({ name: "cta_click", location: "nav-menu", label: nav.programs.help.cta })}
             >
               {nav.programs.help.cta}
@@ -283,9 +282,9 @@ export function SiteNav({ nav }: { nav: NavModel }) {
                 <Link
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={cn("group flex items-start gap-3 rounded-2xl p-3 transition-colors", active ? "bg-accent-soft" : "hover:bg-logo-soft/70")}
+                  className={cn("group flex items-start gap-3 rounded-md p-3 transition-colors", active ? "bg-accent-soft" : "hover:bg-surface")}
                 >
-                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft text-brand transition-transform group-hover:scale-105">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-md border border-line text-brand">
                     <Icon className="size-4" aria-hidden="true" />
                   </span>
                   <span className="min-w-0">
@@ -308,7 +307,7 @@ export function SiteNav({ nav }: { nav: NavModel }) {
 }
 
 export function SiteNavFallback({ nav }: { nav: NavModel }) {
-  const idle = "inline-flex min-h-10 items-center gap-1 rounded-full px-2.5 text-sm xl:px-3 font-medium whitespace-nowrap text-muted group-data-[tone=dark]/header:text-white/80";
+  const idle = "inline-flex min-h-10 items-center gap-1 rounded-md px-2.5 text-[0.95rem] xl:px-3 font-medium whitespace-nowrap text-muted";
   return (
     <nav className="hidden min-w-0 flex-1 items-center justify-center gap-0.5 lg:flex" aria-label={nav.label}>
       <span className={idle}>

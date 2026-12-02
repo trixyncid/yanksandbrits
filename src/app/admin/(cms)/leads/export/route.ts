@@ -1,7 +1,6 @@
 import { getCurrentUser } from "@/lib/auth/session";
 import { leadsForExport } from "@/lib/cms/leads";
 import { describeLeadFilters, parseLeadFilters } from "@/lib/leads/filters";
-import { db } from "@/lib/db";
 import { buildLeadsWorkbook } from "@/lib/leads/workbook";
 import { getPrograms } from "@/lib/programs";
 
@@ -9,21 +8,17 @@ import { getPrograms } from "@/lib/programs";
 export async function GET(request: Request) {
   const user = await getCurrentUser();
   if (!user) return new Response("Sign in first.", { status: 401 });
+  if (user.role !== "admin") return new Response("Only admins can export leads.", { status: 403 });
 
   const filters = parseLeadFilters(Object.fromEntries(new URL(request.url).searchParams));
-  const [leads, programs, counsellors] = await Promise.all([
-    leadsForExport(filters),
-    getPrograms("en"),
-    db.counsellor.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, name: true } }),
-  ]);
+  const [leads, programs] = await Promise.all([leadsForExport(filters), getPrograms("en")]);
   const generatedAt = new Date();
   const file = await buildLeadsWorkbook({
     leads,
     programs: programs.map(({ slug, name }) => ({ slug, name })),
-    counsellors: counsellors.map((counsellor) => counsellor.name),
     generatedAt,
     generatedBy: user.email,
-    scope: describeLeadFilters(filters, programs, counsellors),
+    scope: describeLeadFilters(filters, programs),
   });
 
   // Personal data left the system: keep a trail of who exported what.

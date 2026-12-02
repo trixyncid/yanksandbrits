@@ -26,7 +26,8 @@ export async function getFaqs(): Promise<Faq[]> {
     }));
   } catch (error) {
     console.error("[faqs] Not shown:", error instanceof Error ? error.message : error);
-    return [];
+    // Re-thrown, not returned empty: an empty result would be cached and blank the site for hours.
+    throw error;
   }
 }
 

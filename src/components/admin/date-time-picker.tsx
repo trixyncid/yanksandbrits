@@ -112,7 +112,7 @@ export function DateTimePicker({
             sideOffset={8}
             collisionPadding={12}
             aria-label={label}
-            className="font-cms text-cms-ink ring-cms-gray-25 z-[var(--z-modal)] w-[min(21rem,calc(100vw-1.5rem))] rounded-[1.5rem] bg-white p-4 shadow-[0_24px_60px_rgb(13_21_56/0.18)] ring-1 motion-safe:animate-[cms-pop-in_140ms_ease-out]"
+            className="font-cms text-cms-ink ring-cms-gray-25 z-[var(--z-modal)] max-h-[var(--radix-popover-content-available-height)] w-[min(21rem,calc(100vw-1.5rem))] overflow-y-auto overscroll-contain rounded-[1.5rem] bg-white p-4 shadow-[0_24px_60px_rgb(13_21_56/0.18)] ring-1 motion-safe:animate-[cms-pop-in_140ms_ease-out]"
           >
             <Panel selected={selected} onChange={onChange} close={() => setOpen(false)} />
           </Popover.Content>

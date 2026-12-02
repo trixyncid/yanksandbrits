@@ -2,6 +2,7 @@ import { getSessionCookie } from "better-auth/cookies";
 import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { routing } from "./i18n/routing";
+import { adminCsp } from "./lib/seo/csp";
 
 const handleI18n = createMiddleware(routing);
 
@@ -19,7 +20,13 @@ export function proxy(request: NextRequest) {
       if (pathname !== "/admin") url.searchParams.set("next", pathname);
       return NextResponse.redirect(url);
     }
-    return NextResponse.next();
+    // Next.js reads the nonce from the request's policy and adds it to every script it renders.
+    const csp = adminCsp(btoa(crypto.randomUUID()));
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("Content-Security-Policy", csp);
+    const response = NextResponse.next({ request: { headers: requestHeaders } });
+    response.headers.set("Content-Security-Policy", csp);
+    return response;
   }
 
   return handleI18n(request);

@@ -36,7 +36,8 @@ async function getActiveCampaigns() {
     });
   } catch (error) {
     console.error("[ads] Sponsored placements are off:", error instanceof Error ? error.message : error);
-    return [];
+    // Re-thrown, not returned empty: an empty result would be cached and blank the site for hours.
+    throw error;
   }
 }
 

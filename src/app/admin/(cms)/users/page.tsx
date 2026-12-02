@@ -18,10 +18,10 @@ export default async function UsersPage() {
   const users = await listUsers();
 
   return (
-    <div className="max-w-[90rem]">
-      <PageHeader eyebrow="Admin" title="Users" description="Public sign-up is off. Every account is created here or by the seed script." />
+    <div className="mx-auto max-w-[100rem]">
+      <PageHeader eyebrow="Admin" title="Users" description="Everyone who can sign in to this dashboard. Nobody can sign up on their own: add new teammates here." />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <section className={cn(panel, "overflow-hidden")} aria-labelledby="team-heading">
           <h2 id="team-heading" className="border-b border-cms-field px-5 py-4 text-base font-semibold">
             Team · {users.length}

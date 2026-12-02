@@ -60,7 +60,7 @@
   border-left: 3px solid var(--brand);
   padding-left: 1em;
   color: var(--ink-muted);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 1.15em;
 }
 

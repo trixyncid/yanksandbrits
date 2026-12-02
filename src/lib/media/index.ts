@@ -18,7 +18,7 @@ export type UploadResult = { ok: true; media: MediaItem } | { ok: false; message
 
 export async function saveUpload(file: File, uploadedById: string): Promise<UploadResult> {
   if (file.size === 0) return { ok: false, message: "The file is empty." };
-  if (file.size > maxUploadBytes) return { ok: false, message: "Images can be up to 5 MB." };
+  if (file.size > maxUploadBytes) return { ok: false, message: "Images can be up to 4 MB. Try a smaller or compressed version." };
   const bytes = new Uint8Array(await file.arrayBuffer());
   const mimeType = sniff(bytes);
   if (!mimeType) return { ok: false, message: "Upload a JPG, PNG, WebP, or AVIF image." };
@@ -65,9 +65,15 @@ function toItem(row: { id: string; filename: string; mimeType: string; size: num
   return { ...row, url: mediaUrl(row.id), createdAt: row.createdAt.toISOString() };
 }
 
-export async function listMedia(limit = 60) {
-  const rows = await db.media.findMany({ orderBy: { createdAt: "desc" }, take: limit, select: listSelect });
-  return rows.map(toItem);
+/** Newest uploads first, one page at a time. `after` is the last id of the previous page. */
+export async function listMedia({ after, limit = 60 }: { after?: string; limit?: number } = {}) {
+  const rows = await db.media.findMany({
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: limit + 1,
+    ...(after ? { cursor: { id: after }, skip: 1 } : {}),
+    select: listSelect,
+  });
+  return { items: rows.slice(0, limit).map(toItem), more: rows.length > limit };
 }
 
 export type MediaFile = { mimeType: string; size: number | null; body: ReadableStream<Uint8Array> | Uint8Array };

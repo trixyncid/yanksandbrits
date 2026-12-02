@@ -41,17 +41,18 @@ export function ListEditor<T>({
 
   return (
     <div className="grid gap-3">
-      {items.length === 0 ? <p className="rounded-xl border border-dashed border-cms-field px-4 py-6 text-center text-sm text-cms-ink/60">Nothing here yet.</p> : null}
-      <ol className="grid gap-3">
+      {items.length === 0 ? <p className="rounded-xl border border-dashed border-cms-field px-4 py-6 text-center text-sm text-cms-ink/60">Nothing added yet. Use the button below to add the first one.</p> : null}
+      <ol className="grid grid-cols-1 gap-3">
         {items.map((item, index) => (
-          <li key={index} className="flex items-start gap-2">
+          <li key={index} className="flex flex-wrap items-start gap-x-2 gap-y-1 sm:flex-nowrap">
             {numbered ? (
               <span className="mt-2 grid size-7 shrink-0 place-items-center rounded-full bg-cms-blue-10 font-mono text-xs font-semibold text-cms-blue">
                 {String(index + 1).padStart(2, "0")}
               </span>
             ) : null}
             <div className="min-w-0 flex-1">{render(item, (value) => onChange(items.map((current, i) => (i === index ? value : current))), index)}</div>
-            <div className="flex shrink-0 flex-col gap-0.5 sm:flex-row">
+            {/* Below the field on phones, so a one-line field is not stretched by a column of three buttons. */}
+            <div className="flex shrink-0 gap-0.5 max-sm:w-full max-sm:justify-end">
               <IconButton label="Move up" disabled={index === 0} onClick={() => move(index, index - 1)}>
                 <ArrowUp className="size-4" aria-hidden="true" />
               </IconButton>
@@ -129,7 +130,7 @@ export function ChipsInput({
       {values.map((value) => (
         <span key={value} className="inline-flex items-center gap-1 rounded-full bg-cms-blue-10 py-0.5 pr-1 pl-2.5 text-xs font-semibold text-cms-blue">
           {value}
-          <button type="button" onClick={() => onChange(values.filter((item) => item !== value))} aria-label={`Remove ${value}`} className="rounded-full p-0.5 hover:bg-cms-blue/10">
+          <button type="button" onClick={() => onChange(values.filter((item) => item !== value))} aria-label={`Remove ${value}`} className="-m-[5px] rounded-full p-[7px] hover:bg-cms-blue/10">
             <X className="size-3" aria-hidden="true" />
           </button>
         </span>
@@ -143,7 +144,7 @@ export function ChipsInput({
         placeholder={values.length ? "" : placeholder}
         aria-describedby={describedBy}
         maxLength={80}
-        className="min-w-28 flex-1 bg-transparent px-1 py-0.5 text-sm outline-none focus-visible:outline-none"
+        className="min-h-8 min-w-28 flex-1 bg-transparent px-1 py-0.5 text-sm outline-none focus-visible:outline-none"
       />
     </div>
   );
@@ -167,8 +168,8 @@ export function SaveBar({
   const tones = { success: "bg-cms-blue-10 text-cms-blue", muted: "bg-cms-gray-25 text-cms-ink/65", brand: "bg-white text-cms-blue ring-1 ring-inset ring-cms-blue-20", warning: "bg-warning/10 text-warning" };
   return (
     <div className="sticky top-[var(--cms-top)] z-30 -mx-4 mb-6 flex flex-wrap items-center gap-3 bg-cms-canvas/85 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-8 lg:rounded-b-[1.5rem] lg:px-8">
-      <div className="flex min-w-0 flex-1 items-center gap-3">
-        <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold", tones[status.tone])}>
+      <div className="flex min-w-48 flex-1 items-center gap-3">
+        <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap", tones[status.tone])}>
           <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
           {status.label}
         </span>
