@@ -75,7 +75,7 @@ export function Shell({ locale, copy, programs, hidden, children }: { locale: Lo
       <StickyHeader>
         <div className="mx-auto flex h-[var(--header-h)] w-full max-w-6xl items-center gap-3 px-5 md:px-8">
           <Link href={localePath(locale)} className="relative flex h-9 w-[7.25rem] shrink-0 items-center sm:h-10 sm:w-36" aria-label={company ?? "Yanks and Brits"}>
-            <Image src="/yb-logo.svg" alt={company ?? "Yanks and Brits"} fill className="object-contain object-left transition-[filter] duration-300" sizes="144px" priority />
+            <Image src="/yb-logo.svg" alt={company ?? "Yanks and Brits"} fill className="site-logo object-contain object-left transition-[filter] duration-300" sizes="144px" priority />
           </Link>
           <Suspense fallback={<SiteNavFallback nav={nav} />}>
             <SiteNav nav={nav} />
@@ -83,7 +83,7 @@ export function Shell({ locale, copy, programs, hidden, children }: { locale: Lo
           <div className="ml-auto flex shrink-0 items-center gap-1">
             <Link
               href={`${consult}#form`}
-              className="hidden min-h-10 items-center rounded-full bg-brand px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-deep lg:inline-flex"
+              className="nav-cta hidden min-h-10 items-center rounded-full bg-brand px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-deep lg:inline-flex"
             >
               {copy.nav.cta}
             </Link>

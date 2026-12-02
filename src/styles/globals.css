@@ -90,6 +90,46 @@ html {
   scroll-padding-top: calc(var(--header-h) + 1rem);
 }
 
+/* Desktop header: see-through over the page's top band, frosted once the page scrolls or a menu opens.
+   The first band (scripts skipped) slides up behind the header and gains its height as top padding. */
+@media (min-width: 64rem) {
+  main > :nth-child(1 of :not(script)) {
+    padding-top: var(--header-h);
+  }
+  .site-header {
+    margin-bottom: calc(-1 * var(--header-h));
+  }
+  .site-header:not([data-scrolled], :has([data-nav-panel])) {
+    background-color: transparent;
+    border-color: transparent;
+    backdrop-filter: none;
+  }
+  /* Over a dark band (marked by text-white), the bar's own words, logo and button turn light. */
+  body:has(main > :nth-child(1 of :not(script)).text-white) .site-header:not([data-scrolled], :has([data-nav-panel])) {
+    --ink: #ffffff;
+    --ink-muted: rgb(255 255 255 / 0.8);
+    --brand: #ffffff;
+    & .site-logo {
+      filter: brightness(0) invert(1);
+    }
+    & .nav-cta {
+      color: var(--brand-deep);
+    }
+    & .nav-cta:hover {
+      background-color: var(--accent-soft);
+    }
+  }
+  /* A soft shade at the very top keeps the words readable over light parts of a photo. */
+  body:has(main > :nth-child(1 of :not(script)).text-white) .site-header:not([data-scrolled], :has([data-nav-panel]))::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 -1.5rem;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(rgb(12 14 20 / 0.4), transparent);
+  }
+}
+
 body {
   background: var(--surface);
   color: var(--ink);

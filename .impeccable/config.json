@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "docs/cms-guide.html"
+        ],
+        "createdAt": "2026-12-02T18:29:52.520Z",
+        "reason": "Claude triage: flagged pairs mix light- and dark-theme tokens (e.g. dark accent #8fa2ff on light #fff); each theme alone pairs dark-on-light or light-on-dark, confirmed in a print render"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/cms-guide.html"
+        ],
+        "createdAt": "2026-12-02T18:29:52.550Z",
+        "reason": "Claude triage: section.card has 1.25-2rem padding and table cells .7rem/.9rem; render shows inset text"
+      }
+    ]
+  }
+}

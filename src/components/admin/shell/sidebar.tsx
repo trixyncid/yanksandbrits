@@ -3,6 +3,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   BookHeart,
+  BookOpen,
   FileText,
   GraduationCap,
   House,
@@ -168,6 +169,15 @@ export function Sidebar({ isAdmin, counts }: Props) {
           </span>
           Write
         </Link>
+        <a
+          href="/cms-guide.pdf"
+          download
+          title="Download the user guide (PDF)"
+          aria-label="Download the user guide (PDF)"
+          className="grid size-11 place-items-center rounded-2xl text-cms-ink/55 transition-colors hover:bg-cms-field hover:text-cms-ink"
+        >
+          <BookOpen className="size-5" aria-hidden="true" strokeWidth={1.8} />
+        </a>
         <button
           type="button"
           onClick={signOut}
@@ -263,6 +273,14 @@ export function MobileBar({ isAdmin, counts }: Props) {
                 <PenLine className="size-4" aria-hidden="true" />
                 Write an article
               </Link>
+              <a
+                href="/cms-guide.pdf"
+                download
+                className="flex min-h-11 items-center justify-center gap-2 rounded-2xl text-sm font-semibold text-cms-ink/75 hover:bg-cms-field hover:text-cms-ink"
+              >
+                <BookOpen className="size-4" aria-hidden="true" />
+                Download user guide
+              </a>
               <button
                 type="button"
                 onClick={signOut}

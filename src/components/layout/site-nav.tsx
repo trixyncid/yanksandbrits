@@ -116,6 +116,7 @@ function Dropdown({
         {open ? (
           <motion.div
             id={id}
+            data-nav-panel
             className={cn("absolute top-full z-10 pt-3", panelClassName)}
             initial={reduce ? false : { opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}

@@ -1,4 +1,5 @@
 import { SectionIntro } from "@/components/layout/section";
+import { Tilt } from "@/components/motion/interactive";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import type { Bundle } from "@/content/types";
 import type { Locale } from "@/i18n/routing";
@@ -29,17 +30,20 @@ export function JourneyShowcase({
 
         <Stagger as="ol" className={`mt-14 grid gap-5 sm:grid-cols-2 ${columns}`}>
           {steps.map((step, index) => (
-            <StaggerItem key={step.heading} as="li" className="relative flex flex-col rounded-3xl border border-line bg-surface p-6">
-              <p className="text-xs font-semibold tracking-[0.08em] text-brand uppercase">Step · {String(index + 1).padStart(2, "0")}</p>
-              <h3 className="mt-3 text-lg text-ink">{step.heading}</h3>
-              <ul className="mt-4 space-y-2.5">
-                {step.items.map((item) => (
-                  <li key={item} className="flex gap-2.5 text-[0.95rem] leading-6 text-muted">
-                    <Check className="mt-1 size-4 shrink-0 text-brand" aria-hidden="true" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
+            <StaggerItem key={step.heading} as="li" className="relative flex">
+              {/* The tilt sits inside the list item: the item's own transform belongs to the stagger animation. */}
+              <Tilt className="flex w-full flex-col rounded-3xl border border-line bg-surface p-6 transition-[border-color,box-shadow] duration-300 hover:border-brand/30 hover:shadow-[0_24px_50px_rgb(37_60_161/0.12)]">
+                <p className="text-xs font-semibold tracking-[0.08em] text-brand uppercase">Step · {String(index + 1).padStart(2, "0")}</p>
+                <h3 className="mt-3 text-lg text-ink">{step.heading}</h3>
+                <ul className="mt-4 space-y-2.5">
+                  {step.items.map((item) => (
+                    <li key={item} className="flex gap-2.5 text-[0.95rem] leading-6 text-muted">
+                      <Check className="mt-1 size-4 shrink-0 text-brand" aria-hidden="true" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </Tilt>
               {index < steps.length - 1 ? (
                 <span
                   className="absolute top-1/2 -right-[1.625rem] z-10 hidden size-8 -translate-y-1/2 place-items-center rounded-full bg-brand text-white shadow-[0_6px_16px_rgb(37_60_161/0.35)] lg:grid"

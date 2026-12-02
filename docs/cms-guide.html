@@ -1,0 +1,423 @@
+<title>Yanks and Brits Dashboard Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+/* Layout: sticky contents rail on the left (wide screens), one reading column of task cards on the right; matches the dashboard's own blue and type. */
+:root {
+  --bg: #f4f5fa;
+  --surface: #ffffff;
+  --ink: #0d1538;
+  --muted: #4d5577;
+  --line: #e2e5f0;
+  --blue: #253ca1;
+  --blue-wash: #e9ecf6;
+  --navy: #142159;
+  --ok: #17794a;
+  --ok-wash: #e3f4ea;
+  --warn: #9a5b00;
+  --warn-wash: #fbf0dc;
+  --off: #5d6275;
+  --off-wash: #eceef3;
+  --display: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  --body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1024; --surface: #131a35; --ink: #e8ebf7; --muted: #a6adc9; --line: #262f55;
+    --blue: #8fa2ff; --blue-wash: #1c2550; --navy: #0d1430;
+    --ok: #6fd3a0; --ok-wash: #12352a; --warn: #f0bd6a; --warn-wash: #3a2c12; --off: #a2a8bd; --off-wash: #232a45;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1024; --surface: #131a35; --ink: #e8ebf7; --muted: #a6adc9; --line: #262f55;
+  --blue: #8fa2ff; --blue-wash: #1c2550; --navy: #0d1430;
+  --ok: #6fd3a0; --ok-wash: #12352a; --warn: #f0bd6a; --warn-wash: #3a2c12; --off: #a2a8bd; --off-wash: #232a45;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 72rem; margin: 0 auto; padding-block: 2.5rem 4rem; display: grid; gap: 2.5rem; }
+@media (min-width: 64rem) { .wrap { grid-template-columns: 14rem minmax(0, 1fr); align-items: start; } }
+
+header.intro { grid-column: 1 / -1; display: grid; gap: .75rem; }
+.eyebrow { font-family: var(--display); font-size: .75rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--blue); margin: 0; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: -.02em; }
+h1 { font-size: clamp(2rem, 1.5rem + 2vw, 2.9rem); line-height: 1.05; font-weight: 800; }
+h2 { font-size: 1.55rem; line-height: 1.2; font-weight: 800; }
+h3 { font-size: 1.05rem; font-weight: 700; }
+.lede { max-width: 62ch; color: var(--muted); margin: 0; font-size: 1.1rem; }
+
+nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 1.5rem); display: none; }
+@media (min-width: 64rem) { nav.toc { display: block; } }
+nav.toc p { font-family: var(--display); font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 .5rem; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .1rem; }
+nav.toc a { display: block; padding: .3rem .7rem; border-radius: .6rem; color: var(--muted); text-decoration: none; font-size: .95rem; }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--blue-wash); color: var(--blue); }
+
+main { display: grid; gap: 1.5rem; min-width: 0; }
+section.card { background: var(--surface); border-radius: 1.5rem; padding: clamp(1.25rem, 1rem + 1.5vw, 2rem); display: grid; gap: 1rem; min-width: 0; scroll-margin-top: 1.5rem; }
+section.card > p, section.card li { max-width: 68ch; }
+.where { font-size: .9rem; color: var(--muted); margin: -.5rem 0 0; }
+.where code, code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .86em; background: var(--blue-wash); color: var(--blue); padding: .08em .4em; border-radius: .35em; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.3rem; display: grid; gap: .4rem; }
+ol.steps { counter-reset: step; list-style: none; padding: 0; gap: .65rem; }
+ol.steps > li { counter-increment: step; display: grid; grid-template-columns: 1.9rem minmax(0, 1fr); gap: .75rem; align-items: start; }
+ol.steps > li::before { content: counter(step); font-family: var(--display); font-weight: 700; font-size: .85rem; width: 1.9rem; height: 1.9rem; border-radius: 50%; display: grid; place-items: center; background: var(--blue-wash); color: var(--blue); }
+
+.btn { display: inline-block; font-family: var(--display); font-weight: 700; font-size: .82em; padding: .1em .6em; border-radius: .55em; background: var(--blue); color: #fff; white-space: nowrap; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn { color: #0b1024; } }
+:root[data-theme="dark"] .btn { color: #0b1024; }
+.btn.alt { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+.pill { display: inline-block; font-weight: 700; font-size: .8em; padding: .1em .65em; border-radius: 999px; white-space: nowrap; }
+.pill.ok { background: var(--ok-wash); color: var(--ok); }
+.pill.warn { background: var(--warn-wash); color: var(--warn); }
+.pill.off { background: var(--off-wash); color: var(--off); }
+.pill.blue { background: var(--blue-wash); color: var(--blue); }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 1rem; }
+table { border-collapse: collapse; width: 100%; min-width: 34rem; font-size: .95rem; }
+th, td { text-align: left; padding: .7rem .9rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--display); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: var(--bg); }
+tr:last-child td { border-bottom: 0; }
+
+.tip, .warn-box { border-radius: 1rem; padding: .9rem 1.1rem; font-size: .97rem; }
+.tip { background: var(--blue-wash); }
+.tip strong { color: var(--blue); }
+.warn-box { background: var(--warn-wash); }
+.warn-box strong { color: var(--warn); }
+
+.grid2 { display: grid; gap: 1rem; }
+@media (min-width: 46rem) { .grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mini { border: 1px solid var(--line); border-radius: 1rem; padding: 1rem 1.1rem; display: grid; gap: .45rem; align-content: start; }
+.mini p { color: var(--muted); font-size: .95rem; }
+
+details { border: 1px solid var(--line); border-radius: 1rem; padding: .85rem 1.1rem; }
+details + details { margin-top: -.25rem; }
+summary { cursor: pointer; font-family: var(--display); font-weight: 700; }
+details p { margin-top: .5rem; color: var(--muted); }
+a { color: var(--blue); }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+footer { grid-column: 1 / -1; color: var(--muted); font-size: .9rem; }
+
+/* Print and PDF: plain block flow (grid rows overlap when split across pages), white paper,
+   and nothing small (a step, a tip, a table row) cut in half at a page edge. */
+@page { size: A4; margin: 16mm 14mm; }
+@media print {
+  html, body { background: #fff; }
+  body { font-size: 11.5pt; padding: 0; }
+  .wrap, main, section.card, .grid2 { display: block; }
+  .wrap { padding: 0; max-width: none; }
+  header.intro { margin-bottom: 1.25rem; }
+  header.intro > * + * { margin-top: .6rem; }
+  nav.toc { display: block; position: static; margin-bottom: 1.5rem; padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: 1rem; }
+  nav.toc ol { display: block; columns: 2; column-gap: 1.5rem; }
+  nav.toc a { padding: .15rem 0; color: var(--ink); }
+  section.card { padding: 0; border-radius: 0; margin: 0 0 1.75rem; }
+  section.card + section.card { padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  section.card > * + * { margin-top: .85rem; }
+  .where { margin-top: .25rem; }
+  h2, h3, summary { break-after: avoid; }
+  ol.steps > li + li, ul > li + li { margin-top: .5rem; }
+  ol.steps, ul { display: block; }
+  ol.steps > li, .tip, .warn-box, .mini, details, tr, figure { break-inside: avoid; }
+  .grid2 > .mini + .mini { margin-top: .75rem; }
+  .table-wrap { overflow: visible; }
+  table { min-width: 0; }
+  thead { display: table-header-group; }
+  details + details { margin-top: .6rem; }
+  details > summary { list-style: none; }
+  details > summary::-webkit-details-marker { display: none; }
+  a { text-decoration: none; }
+  footer { margin-top: 1.5rem; }
+}
+</style>
+
+<div class="wrap">
+  <header class="intro">
+    <p class="eyebrow">Staff guide · Website dashboard</p>
+    <h1>How to run the Yanks and Brits website</h1>
+    <p class="lede">Everything on the website, from the home page headline to the FAQ, is edited in the dashboard. This guide walks through each section in the order you will meet it, with the exact button names you will see.</p>
+  </header>
+
+  <nav class="toc" aria-label="Contents">
+    <p>Contents</p>
+    <ol>
+      <li><a href="#start">Signing in</a></li>
+      <li><a href="#tour">Finding your way</a></li>
+      <li><a href="#basics">Saving and publishing</a></li>
+      <li><a href="#homepage">Homepage</a></li>
+      <li><a href="#articles">Articles</a></li>
+      <li><a href="#programs">Programs</a></li>
+      <li><a href="#quotes">Testimonials and stories</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#expos">Expos</a></li>
+      <li><a href="#ads">Ads</a></li>
+      <li><a href="#leads">Leads</a></li>
+      <li><a href="#images">Photos and images</a></li>
+      <li><a href="#team">Accounts and roles</a></li>
+      <li><a href="#help">When something goes wrong</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <section class="card" id="start">
+      <h2>Signing in</h2>
+      <p class="where">Website address + <code>/admin</code></p>
+      <ol class="steps">
+        <li><span>Open the website address followed by <code>/admin</code>. You will see the sign-in page.</span></li>
+        <li><span>Enter your work email and password, then press <span class="btn">Sign in</span>. Tick "Keep me signed in on this device" only on your own computer.</span></li>
+        <li><span>First time in? An admin gave you a temporary password. Change it straight away under <strong>Account</strong> (click your initial in the top-right corner).</span></li>
+      </ol>
+      <div class="tip"><strong>Nobody can sign up on their own.</strong> If you need an account, ask an admin to add you under Users.</div>
+    </section>
+
+    <section class="card" id="tour">
+      <h2>Finding your way</h2>
+      <p>The menu on the left groups everything by job. On a phone, tap the menu button at the top to open it.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Menu item</th><th>What it controls on the website</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Dashboard</strong></td><td>Not on the website. A summary: published articles, live programs, new leads, live ads, and a "Needs attention" list.</td></tr>
+            <tr><td><strong>Homepage</strong></td><td>Every headline, paragraph and photo on the home page.</td></tr>
+            <tr><td><strong>Articles</strong></td><td>News, tips and guides. The small number beside it counts drafts waiting.</td></tr>
+            <tr><td><strong>Programs</strong></td><td>The courses you offer: the site menu, the Programs page and the footer.</td></tr>
+            <tr><td><strong>Testimonials</strong> (Quotes)</td><td>Short quotes on the home page.</td></tr>
+            <tr><td><strong>Student stories</strong></td><td>The Student stories page.</td></tr>
+            <tr><td><strong>FAQ</strong></td><td>The FAQ page, plus questions on program pages and the Contact page.</td></tr>
+            <tr><td><strong>Leads</strong> <span class="pill blue">Admins</span></td><td>Not on the website. People who asked for a consultation.</td></tr>
+            <tr><td><strong>Expos</strong></td><td>The Expo page and the expo card on the home page.</td></tr>
+            <tr><td><strong>Ads</strong></td><td>Sponsored slides in the home page banner and university listings on Study abroad.</td></tr>
+            <tr><td><strong>Users</strong> <span class="pill blue">Admins</span></td><td>Not on the website. Who can sign in to the dashboard.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="grid2">
+        <div class="mini"><h3>Search box (top)</h3><p>Finds articles, programs and ads by title. Type at least two letters.</p></div>
+        <div class="mini"><h3>Globe button (top right)</h3><p>Opens the live website in a new tab, so you can check your changes.</p></div>
+        <div class="mini"><h3>Bell button (top right)</h3><p>Shows what is scheduled to go live or end in the next 7 days.</p></div>
+        <div class="mini"><h3>Write button (bottom of menu)</h3><p>A shortcut to start a new article.</p></div>
+      </div>
+    </section>
+
+    <section class="card" id="basics">
+      <h2>Saving and publishing</h2>
+      <p>Every editor works the same way. You fill in the fields, then use the buttons in the bar at the top. The bar also tells you whether your work is saved: <em>Unsaved changes</em> or <em>All changes saved</em>.</p>
+      <div class="tip"><strong>Shortcut:</strong> press <code>Ctrl + S</code> (Windows) or <code>⌘ + S</code> (Mac) to save from any editor.</div>
+      <h3>What the status labels mean</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Label</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><span class="pill ok">Live</span> <span class="pill ok">Published</span></td><td>Visitors can see it now.</td></tr>
+            <tr><td><span class="pill off">Hidden</span> <span class="pill off">Draft</span></td><td>Saved in the dashboard only. Visitors cannot see it.</td></tr>
+            <tr><td><span class="pill warn">Scheduled</span></td><td>Will appear by itself on the date you chose.</td></tr>
+            <tr><td><span class="pill off">Paused</span> <span class="pill off">Ended</span></td><td>Ads only. Not showing, either because you paused it or because its end date has passed.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>The buttons</h3>
+      <ul>
+        <li><span class="btn">Publish</span> saves and puts it on the website straight away.</li>
+        <li><span class="btn alt">Save hidden</span> or <span class="btn alt">Save draft</span> saves without showing it to visitors.</li>
+        <li>Once something is live: <span class="btn">Update</span> saves your edits to the live version, and <span class="btn alt">Hide</span> or <span class="btn alt">Unpublish</span> takes it off the website without deleting it.</li>
+      </ul>
+      <h3>The ⋯ menu on each row</h3>
+      <p>In the Programs, Testimonials, Student stories, FAQ and Expos lists, each row has a ⋯ button. It lets you edit, view the item on the website, and <strong>Move up</strong> or <strong>Move down</strong>. The order in the list is the order visitors see.</p>
+      <div class="warn-box"><strong>Hide instead of delete.</strong> Deleting is permanent and only admins can do it. If you only want something off the website for a while, use Hide (or Pause for ads). You can bring it back with one click.</div>
+    </section>
+
+    <section class="card" id="homepage">
+      <h2>Homepage</h2>
+      <p class="where">Menu: Content › Homepage</p>
+      <p>The editor is split into the sections of the home page, in the same order visitors scroll through them: Banner, Cards under the banner, Programs, Why us, About card, Key figures, Services, Process, Testimonials, Expo, Articles and Closing panel. Use the list on the left of the editor to jump between them.</p>
+      <ol class="steps">
+        <li><span>Open the section you want and change the words or photos.</span></li>
+        <li><span>Press <span class="btn">Save</span>. The home page shows your changes right away.</span></li>
+        <li><span>Click the globe button at the top to check the result.</span></li>
+      </ol>
+      <div class="tip"><strong>Some sections fill themselves.</strong> The program cards, the testimonial quotes, the newest articles and the sponsored banner slides come from their own sections in the menu. A section with nothing to show is hidden automatically. For example, Key figures stays hidden until you add a figure, and the Testimonials section stays hidden until one quote is live.</div>
+      <p>Only publish numbers and claims you can back up, such as "Students taught". The home page is the first thing parents read.</p>
+    </section>
+
+    <section class="card" id="articles">
+      <h2>Articles</h2>
+      <p class="where">Menu: Content › Articles</p>
+      <ol class="steps">
+        <li><span>Press <span class="btn">New article</span> (or the Write button in the menu).</span></li>
+        <li><span>Type the title, then write the article. Use the toolbar for headings, bold, lists, links, quotes and images.</span></li>
+        <li><span>Under <strong>Summary</strong>, write a short summary (shown on article cards) and pick a category, such as IELTS or Study abroad.</span></li>
+        <li><span>Under <strong>Cover image</strong>, upload a photo or choose one from the Library. Wide photos work best: 16:9, at least 1200 pixels wide. Add an image description for people who cannot see the photo.</span></li>
+        <li><span>Press <span class="btn alt">Save draft</span> while you work. When it is ready, press <span class="btn">Publish</span>.</span></li>
+      </ol>
+      <h3>Publishing later</h3>
+      <p>Under <strong>Publishing</strong>, choose a future publish date. The button changes to <span class="btn">Schedule</span>. The article appears on the website by itself at that time, and it shows in the Dashboard's "Coming up" list until then.</p>
+      <h3>Optional settings</h3>
+      <ul>
+        <li><strong>Web address</strong> is filled in from the title. Change it only before publishing; changing it later breaks links people have saved.</li>
+        <li><strong>Google search</strong> lets you write a different title and description for Google results. Leave them empty to use the article's own title and summary.</li>
+        <li><strong>Tags</strong>: press Enter or a comma after each one. Up to 12.</li>
+      </ul>
+      <div class="tip"><strong>Needs attention:</strong> the Dashboard lists published articles that are missing a cover photo or summary. Both make the article look better in Google and when shared on WhatsApp.</div>
+      <p>Admins can delete any article; editors can delete their own.</p>
+    </section>
+
+    <section class="card" id="programs">
+      <h2>Programs</h2>
+      <p class="where">Menu: Content › Programs</p>
+      <p>Each program has its own page on the website and appears in the menu, on the Programs page and in the footer. Change the order with Move up and Move down in the ⋯ menu; the website follows the same order.</p>
+      <ol class="steps">
+        <li><span>Press <span class="btn">New program</span>.</span></li>
+        <li><span><strong>Basics</strong>: the program name, a short tag (e.g. Language), a headline that leads with the result, a summary, and who it is for.</span></li>
+        <li><span><strong>Details</strong>: duration, category and format (online or in person).</span></li>
+        <li><span><strong>What students work on</strong>: short, concrete outcomes, up to 8. <strong>Learning path</strong>: the modules in order, each with an optional one-line description.</span></li>
+        <li><span>Add a program image (4:3, at least 1200 pixels wide), then press <span class="btn">Publish</span>.</span></li>
+      </ol>
+      <div class="warn-box"><strong>Before you hide or delete a program:</strong> it disappears from the menu and the Programs page at once. FAQ questions linked to it stop showing on its page.</div>
+    </section>
+
+    <section class="card" id="quotes">
+      <h2>Testimonials and student stories</h2>
+      <p class="where">Menu: Content › Testimonials · Content › Student stories</p>
+      <div class="warn-box"><strong>Written permission first.</strong> Only add a quote or story once the student or parent has agreed in writing to share their name, photo and results. A story cannot be published until you record where the signed form is kept.</div>
+      <div class="grid2">
+        <div class="mini">
+          <h3>Testimonials</h3>
+          <p>A short quote (up to 400 characters), the person's name, their role (e.g. "Parent of a TOEFL student") and an optional photo. Quotes show on the home page in the list's order.</p>
+        </div>
+        <div class="mini">
+          <h3>Student stories</h3>
+          <p>The student's name as they agreed to be named, a one-line quote, the full story, and their result: scores before and after, the university or school, the country and the intake. Tick <strong>Featured</strong> to show a story large at the top of the page.</p>
+        </div>
+      </div>
+      <p>In the story text, leave a blank line between paragraphs. Keep it true and specific: what was hard, what changed, where it led.</p>
+    </section>
+
+    <section class="card" id="faq">
+      <h2>FAQ</h2>
+      <p class="where">Menu: Content › FAQ</p>
+      <ol class="steps">
+        <li><span>Press <span class="btn">New question</span> and write the question and answer. Leave a blank line between paragraphs.</span></li>
+        <li><span>Pick a category. Categories group questions on the FAQ page; you can reuse an existing one.</span></li>
+        <li><span>Optional: choose program pages to show the question there too, or tick <strong>Show on the Contact page</strong>. Four or five questions work best on the Contact page.</span></li>
+        <li><span>Press <span class="btn">Publish</span>.</span></li>
+      </ol>
+      <p>Answer the way a counsellor would: direct and honest, and never promise scores, offers or visas.</p>
+    </section>
+
+    <section class="card" id="expos">
+      <h2>Expos</h2>
+      <p class="where">Menu: Growth › Expos</p>
+      <ol class="steps">
+        <li><span>Press <span class="btn">New expo</span>. Add the name, a summary, who it is for, and topics for the day (press Enter after each).</span></li>
+        <li><span>Under <strong>When and where</strong>, choose the start date and time, the venue and the city. <strong>No date yet?</strong> Leave it empty and the website shows "Awaiting confirmation".</span></li>
+        <li><span>Optional: a registration link. Without one, the "Register interest" button opens the consultation form.</span></li>
+        <li><span>Add a photo and press <span class="btn">Publish</span>.</span></li>
+      </ol>
+      <p>Upcoming expos are listed first and drop off by themselves once they have ended. The next one also appears as a card on the home page.</p>
+    </section>
+
+    <section class="card" id="ads">
+      <h2>Ads</h2>
+      <p class="where">Menu: Growth › Ads</p>
+      <p>Ads promote universities and partners in two places: the big banner on the home page (up to 3 ads on the same day) and the university list on Study abroad. When no ad is running, those spots simply stay hidden.</p>
+      <ol class="steps">
+        <li><span>Press <span class="btn">New ad</span> and choose the advertiser type: a <strong>University</strong> (can appear in both places) or an <strong>Other brand</strong> (home banner only).</span></li>
+        <li><span>Enter the advertiser, a short tracking name (for example <code>monash-oct-2026</code>, visitors never see it) and the link the button opens.</span></li>
+        <li><span>Under <strong>Where it appears</strong>, tick one or both spots. A preview shows how it will look.</span></li>
+        <li><span>Write the ad text: title, body and button text. Never promise admission, scores or visas.</span></li>
+        <li><span>Choose the start and end days (both days included, Medan time), upload the banner image, then press <span class="btn">Activate</span>.</span></li>
+      </ol>
+      <p>Use <span class="btn alt">Pause</span> to stop an ad early while keeping its history. If the home banner is already full on some date, the dashboard tells you which ads are booked so you can change the dates.</p>
+    </section>
+
+    <section class="card" id="leads">
+      <h2>Leads <span class="pill blue">Admins only</span></h2>
+      <p class="where">Menu: Growth › Leads</p>
+      <p>Every time someone fills in the form on the Contact page or the WhatsApp pop-up, they appear here straight away. The number beside Leads in the menu counts new leads from the last 24 hours. If the same number writes again within a week, it updates the existing lead instead of adding a new one.</p>
+      <ul>
+        <li><strong>Find someone:</strong> search by name, phone number or campaign, and pick a date range (last 7, 30 or 90 days, or all time).</li>
+        <li><strong>Sort and filter:</strong> click a column heading, just like in Excel.</li>
+        <li><strong>See details:</strong> open a lead to see the programs they chose and where they came from (for example an ad or a Google search).</li>
+        <li><strong>Reply:</strong> press the WhatsApp button on a row or in the lead's details to start a chat.</li>
+        <li><strong>Export:</strong> <span class="btn alt">Export</span> downloads exactly what you are looking at as an Excel file.</li>
+      </ul>
+      <div class="warn-box"><strong>This is personal data.</strong> Do not forward exports outside the team. Every export is recorded with who made it. If someone asks you to erase their details, open their lead and use <strong>Delete this person's details</strong>. Copies already exported are not affected, so delete those too.</div>
+    </section>
+
+    <section class="card" id="images">
+      <h2>Photos and images</h2>
+      <ul>
+        <li>Wherever you see an image box, press <strong>Upload</strong> to add a photo from your computer, or <strong>Library</strong> to reuse one. The library shows your uploads and the website's own photos; press <em>Show older uploads</em> to see more.</li>
+        <li>JPG, PNG, WebP or AVIF, up to 4 MB. If a photo is bigger, export it again at a smaller size.</li>
+        <li>Each image box shows the recommended shape and size, such as "16:9, at least 1200 wide". The dashboard warns you if a photo is too small or the wrong shape, but still lets you save.</li>
+        <li>Fill in the <strong>image description</strong> where asked. It is read aloud to people who cannot see the photo. Leave it empty only if the photo is decoration.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="team">
+      <h2>Accounts and roles</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>You can…</th><th>Editor</th><th>Admin</th></tr></thead>
+          <tbody>
+            <tr><td>Write, publish, hide and reorder content</td><td>Yes</td><td>Yes</td></tr>
+            <tr><td>Delete your own articles</td><td>Yes</td><td>Yes</td></tr>
+            <tr><td>Delete anything else (programs, ads, expos, questions, stories, quotes)</td><td>No, hide it instead</td><td>Yes</td></tr>
+            <tr><td>See, export and delete leads</td><td>No</td><td>Yes</td></tr>
+            <tr><td>Add or remove accounts, reset an editor's password</td><td>No</td><td>Yes</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>For admins: adding a teammate</h3>
+      <ol class="steps">
+        <li><span>Go to <strong>Users</strong> and fill in "Add an account": name, email, a temporary password (at least 10 characters) and the role.</span></li>
+        <li><span>Send them the password privately, for example by phone, not in a group chat. Ask them to change it after signing in.</span></li>
+        <li><span>If an editor forgets their password, press <strong>Reset password</strong> beside their name and copy the new temporary password for them. They are signed out everywhere.</span></li>
+      </ol>
+      <h3>Changing your own password</h3>
+      <p>Click your initial in the top-right corner and open <strong>Account</strong>. Changing your password signs you out on your other devices.</p>
+    </section>
+
+    <section class="card" id="help">
+      <h2>When something goes wrong</h2>
+      <details>
+        <summary>I saved, but I don't see my change on the website.</summary>
+        <p>Check the status label at the top of the editor. It must say Live or Published, not Hidden or Draft. For articles, check the publish date is not in the future. Then refresh the website page.</p>
+      </details>
+      <details>
+        <summary>"Too many attempts. Wait a minute, then try again."</summary>
+        <p>After several wrong passwords, sign-in pauses for a short time to block password guessing. Wait a minute and check Caps Lock is off. Still stuck? Ask an admin to reset your password.</p>
+      </details>
+      <details>
+        <summary>I can't find Leads or Users in the menu.</summary>
+        <p>They are for admins only. Ask an admin if you need a lead's details.</p>
+      </details>
+      <details>
+        <summary>A field is highlighted in red when I save.</summary>
+        <p>The message under the field says what to fix, for example a field that is too long or empty. Fix it and save again; nothing else was lost.</p>
+      </details>
+      <details>
+        <summary>"This … has been deleted. Refresh the page."</summary>
+        <p>Someone else deleted it while you had it open. Refresh the page to see the current list.</p>
+      </details>
+      <details>
+        <summary>My photo won't upload.</summary>
+        <p>Photos must be JPG, PNG, WebP or AVIF and 4 MB or smaller. Export the photo again at a smaller size and try once more.</p>
+      </details>
+      <details>
+        <summary>I deleted something by mistake.</summary>
+        <p>Deleting cannot be undone from the dashboard. Contact your website developer as soon as possible. Next time, use Hide or Pause for anything you might want back.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>Written for the dashboard as of December 2026. If a button in this guide looks different on your screen, the dashboard has changed; ask an admin for the latest guide.</footer>
+</div>

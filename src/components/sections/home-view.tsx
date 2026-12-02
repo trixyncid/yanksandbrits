@@ -1,6 +1,7 @@
 import { Eyebrow, Lead, SectionIntro, SectionTitle } from "@/components/layout/section";
 import { CountUp } from "@/components/motion/count-up";
-import { Reveal } from "@/components/motion/reveal";
+import { Drift, FlightPath, ParallaxFill, Spotlight, Tilt } from "@/components/motion/interactive";
+import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import type { Bundle } from "@/content/types";
 import type { Locale } from "@/i18n/routing";
 import { localePath } from "@/lib/utils";
@@ -19,7 +20,7 @@ import { TestimonialsShowcase } from "@/components/sections/testimonials-showcas
 import { WhatsappIcon } from "@/components/layout/social-icons";
 import { WhatsappButton } from "@/components/layout/trackers";
 import { getSettings, messageFor, whatsappHref } from "@/lib/content";
-import { ArrowRight, BookOpen, CalendarDays, Check, Globe, Lock, MapPin, Plane, ShieldCheck } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarDays, Check, Globe, Lock, MapPin, ShieldCheck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -158,12 +159,7 @@ export function HomeView({
                   <p className="mt-1 text-xs text-muted sm:text-sm">{about.fromLabel}</p>
                 </div>
                 <div className="flex flex-col items-center">
-                  <span className="relative flex w-20 items-center justify-center sm:w-36">
-                    <span className="absolute inset-x-0 top-1/2 border-t border-dashed border-brand/40" aria-hidden="true" />
-                    <span className="relative grid size-11 place-items-center rounded-full bg-brand text-white shadow-[0_8px_20px_rgb(37_60_161/0.35)]">
-                      <Plane className="size-5" aria-hidden="true" />
-                    </span>
-                  </span>
+                  <FlightPath />
                   <p className="mt-2 hidden text-xs text-muted sm:block">{about.via}</p>
                 </div>
                 <div>
@@ -184,8 +180,9 @@ export function HomeView({
               </dl>
             </div>
 
-            {/* The offer card overlaps the journey card on wide screens, tilted like a note pinned to it. */}
-            <div className="relative z-10 rounded-3xl bg-header p-7 text-white shadow-[0_30px_60px_rgb(25_27_34/0.3)] lg:-ml-8 lg:rotate-2">
+            {/* The offer card overlaps the journey card on wide screens, tilted like a note pinned to it, and leans toward the mouse. */}
+            <Tilt className="relative z-10 lg:-ml-8">
+            <div className="rounded-3xl bg-header p-7 text-white shadow-[0_30px_60px_rgb(25_27_34/0.3)] lg:rotate-2">
               <p className="font-display text-xl">{about.bookTitle}</p>
               <ul className="mt-5 space-y-3 text-[0.95rem] text-white/85">
                 {about.bookChecks.map((check, index) => (
@@ -203,6 +200,7 @@ export function HomeView({
               </Link>
               {promises[1] ? <p className="mt-3 text-center text-xs text-white/60">{promises[1]}</p> : null}
             </div>
+            </Tilt>
           </Reveal>
 
           {about.steps.length ? (
@@ -228,9 +226,9 @@ export function HomeView({
             <Eyebrow>{services.eyebrow}</Eyebrow>
             <SectionTitle className="max-w-[16ch]">{services.title}</SectionTitle>
             <Lead>{services.body}</Lead>
-            <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+            <Stagger as="ul" className="mt-8 grid gap-3 sm:grid-cols-2" delay={0.2} stagger={0.09}>
               {services.items.map((item, index) => (
-                <li key={index} className="flex gap-3">
+                <StaggerItem key={index} as="li" y={12} className="flex gap-3">
                   <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-brand text-white">
                     <Check className="size-3.5" aria-hidden="true" />
                   </span>
@@ -238,9 +236,9 @@ export function HomeView({
                     <span className="block font-semibold text-ink">{item.heading}</span>
                     <span className="block text-sm leading-6 text-muted">{item.body}</span>
                   </span>
-                </li>
+                </StaggerItem>
               ))}
-            </ul>
+            </Stagger>
             <Link href={consult} className="mt-9 inline-flex min-h-12 items-center gap-2 rounded-full bg-brand px-7 font-semibold text-white transition-colors hover:bg-brand-deep">
               {why.cta}
               <ArrowRight className="size-4" aria-hidden="true" />
@@ -248,13 +246,17 @@ export function HomeView({
           </Reveal>
           <Reveal delay={0.1} className="relative">
             <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-sand">
-              <Image src={why.imageMain || "/images/study.jpg"} alt="" fill className="object-cover" sizes="(min-width: 1024px) 560px, 100vw" />
+              <ParallaxFill>
+                <Image src={why.imageMain || "/images/study.jpg"} alt="" fill className="object-cover" sizes="(min-width: 1024px) 560px, 100vw" />
+              </ParallaxFill>
             </div>
             {why.badgeValue && why.badgeLabel ? (
-              <p className="absolute -bottom-5 left-5 rounded-2xl border border-line bg-white px-5 py-4 shadow-[0_16px_40px_rgb(25_27_34/0.12)]">
-                <span className="block font-display text-3xl leading-none text-brand">{why.badgeValue}</span>
-                <span className="mt-1.5 block text-sm text-muted">{why.badgeLabel}</span>
-              </p>
+              <Drift className="absolute -bottom-5 left-5">
+                <p className="rounded-2xl border border-line bg-white px-5 py-4 shadow-[0_16px_40px_rgb(25_27_34/0.12)]">
+                  <span className="block font-display text-3xl leading-none text-brand">{why.badgeValue}</span>
+                  <span className="mt-1.5 block text-sm text-muted">{why.badgeLabel}</span>
+                </p>
+              </Drift>
             ) : null}
           </Reveal>
         </div>
@@ -314,7 +316,7 @@ export function HomeView({
       <section className="bg-white px-5 pb-20 md:px-8 md:pb-28">
         <Reveal className="relative isolate mx-auto w-full max-w-6xl overflow-hidden rounded-[2rem] bg-brand-deep px-6 py-14 text-white md:px-14 md:py-20">
           <div className="bg-grid-light pointer-events-none absolute inset-0 -z-10" aria-hidden="true" />
-          <div className="pointer-events-none absolute -right-24 -bottom-40 -z-10 size-[30rem] rounded-full bg-[radial-gradient(closest-side,rgb(37_60_161/0.9),transparent)]" aria-hidden="true" />
+          <Spotlight />
           <div className="max-w-2xl">
             <h2 className="max-w-[18ch] text-[clamp(2rem,1.2rem+2.6vw,3.5rem)] leading-[1.05] text-balance">{close.title}</h2>
             <p className="mt-5 max-w-[48ch] text-lg leading-8 text-white/80">{close.body}</p>
