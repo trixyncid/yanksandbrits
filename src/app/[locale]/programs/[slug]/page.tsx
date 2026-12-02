@@ -12,7 +12,9 @@ export async function generateStaticParams() {
   const perLocale = await Promise.all(
     routing.locales.map(async (locale) => (await getPrograms(locale)).map((program) => ({ locale, slug: program.slug }))),
   );
-  return perLocale.flat();
+  const params = perLocale.flat();
+  // Cache Components needs at least one entry; the placeholder page shows "not found" (as articles and stories do).
+  return params.length ? params : [{ locale: routing.defaultLocale, slug: "__placeholder__" }];
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }) {
