@@ -97,8 +97,8 @@ export function ClosePanel({ title, body, actions, promises }: { title: ReactNod
   );
 }
 
-/** Pill classes for the close panel: the solid primary and the outlined secondary. */
+/** Pill classes for the close panel: white primary (brand blue would vanish on the navy) and the outlined secondary. */
 export const closePrimary =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand px-7 text-base font-semibold text-white ring-1 ring-white/20 transition-colors hover:bg-white hover:text-brand";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-7 text-base font-semibold text-brand transition-colors hover:bg-accent-soft";
 export const closeSecondary =
   "inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/40 px-7 text-base font-semibold text-white transition-colors hover:bg-white/10";

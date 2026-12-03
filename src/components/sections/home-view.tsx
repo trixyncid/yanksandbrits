@@ -2,6 +2,7 @@ import { Eyebrow, Lead, SectionIntro, SectionTitle } from "@/components/layout/s
 import { CountUp } from "@/components/motion/count-up";
 import { Drift, FlightPath, ParallaxFill, Spotlight, Tilt } from "@/components/motion/interactive";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
+import { closePrimary, closeSecondary } from "@/components/sections/story-parts";
 import type { Bundle } from "@/content/types";
 import type { Locale } from "@/i18n/routing";
 import { localePath } from "@/lib/utils";
@@ -321,7 +322,7 @@ export function HomeView({
             <h2 className="max-w-[18ch] text-[clamp(2rem,1.2rem+2.6vw,3.5rem)] leading-[1.05] text-balance">{close.title}</h2>
             <p className="mt-5 max-w-[48ch] text-lg leading-8 text-white/80">{close.body}</p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <Link href={consult} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand px-7 text-base font-semibold text-white ring-1 ring-white/20 transition-colors hover:bg-white hover:text-brand">
+              <Link href={consult} className={closePrimary}>
                 {copy.nav.cta}
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
@@ -330,7 +331,7 @@ export function HomeView({
                 fallbackHref={consult}
                 label={copy.whatsapp.float}
                 page="home-close"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/40 px-7 text-base font-semibold text-white transition-colors hover:bg-white/10"
+                className={closeSecondary}
               >
                 <WhatsappIcon className="size-4" />
                 {copy.whatsapp.float}

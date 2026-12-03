@@ -2,6 +2,7 @@ import { LeadForm } from "@/components/forms/lead-form";
 import { FaqList } from "@/components/layout/faq-list";
 import { Eyebrow, Lead, PageHeader, Section, SectionIntro, SectionTitle } from "@/components/layout/section";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
+import { closePrimary, closeSecondary } from "@/components/sections/story-parts";
 import type { Bundle } from "@/content/types";
 import type { Locale } from "@/i18n/routing";
 import type { ProgramLink } from "@/lib/programs/types";
@@ -171,11 +172,11 @@ export function ContactView({ locale, copy, programs, faqs }: { locale: Locale; 
             <h2 className="max-w-[18ch] text-[clamp(2rem,1.2rem+2.6vw,3.5rem)] leading-[1.05] text-balance">{text.closingTitle}</h2>
             <p className="mt-5 max-w-[48ch] text-lg leading-8 text-white/80">{text.closingBody}</p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <a href="#form" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand px-7 text-base font-semibold text-white ring-1 ring-white/20 transition-colors hover:bg-white hover:text-brand">
+              <a href="#form" className={closePrimary}>
                 {text.closingCta}
                 <ArrowRight className="size-4 -rotate-90" aria-hidden="true" />
               </a>
-              <a href="#branches" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/40 px-7 text-base font-semibold text-white transition-colors hover:bg-white/10">
+              <a href="#branches" className={closeSecondary}>
                 <MapPin className="size-4" aria-hidden="true" />
                 {text.closingVisit}
               </a>
