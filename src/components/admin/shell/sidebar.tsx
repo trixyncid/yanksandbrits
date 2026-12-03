@@ -97,7 +97,7 @@ function useSignOut() {
 }
 
 function Logo({ className }: { className?: string }) {
-  return <Image src="/yb-logo.svg" alt="" width={52} height={39} className={cn("h-9 w-auto", className)} priority />;
+  return <Image src="/yb-mark.svg" alt="" width={54} height={36} className={cn("h-9 w-auto", className)} priority />;
 }
 
 /** Desktop: a slim white rail of icons, each with a short label so nothing relies on hover. */

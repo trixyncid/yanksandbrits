@@ -40,7 +40,8 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale} data-scroll-behavior="smooth" className={`${sans.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col font-sans">
+      {/* Extensions such as Grammarly add attributes to <body> before React hydrates; this ignores only those. */}
+      <body className="flex min-h-full flex-col font-sans" suppressHydrationWarning>
         <JsonLd data={organizationJsonLd(locale)} />
         <Shell locale={locale as Locale} copy={copy} programs={programs} hidden={hidden}>
           {children}

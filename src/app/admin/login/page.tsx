@@ -107,7 +107,7 @@ function Shell({ children }: { children: ReactNode }) {
 
         <div className="relative flex flex-1 flex-col justify-between gap-10 p-10 xl:p-14">
           <div className="flex items-center gap-5">
-            <Image src="/yb-logo.svg" alt="Yanks and Brits" width={160} height={48} className="h-12 w-auto brightness-0 invert" priority />
+            <Image src="/yb-logo.svg" alt="Yanks and Brits" width={168} height={48} className="h-12 w-auto brightness-0 invert" priority />
             <span className="h-10 w-px bg-white/20" aria-hidden="true" />
             <span className="grid gap-1.5">
               <span className="text-sm font-semibold tracking-tight">Website dashboard</span>
@@ -129,7 +129,7 @@ function Shell({ children }: { children: ReactNode }) {
       <section className="relative flex flex-col px-5 py-8 sm:px-10">
         <div className="flex items-center justify-between gap-4">
           <span className="grid h-11 w-14 place-items-center rounded-xl bg-white shadow-[0_1px_2px_rgb(13_21_56/0.06)] ring-1 ring-cms-gray-25 lg:invisible">
-            <Image src="/yb-logo.svg" alt="" width={44} height={33} className="h-8 w-auto" />
+            <Image src="/yb-mark.svg" alt="" width={48} height={32} className="h-8 w-auto" />
           </span>
           <Link href="/" className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-cms-ink/60 transition-colors hover:bg-white hover:text-cms-ink">
             <ArrowLeft className="size-4" aria-hidden="true" />

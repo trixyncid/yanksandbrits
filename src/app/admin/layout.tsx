@@ -22,7 +22,8 @@ export const metadata: Metadata = {
 export default function AdminRootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${sans.variable} ${serif.variable} ${jakarta.variable} h-full antialiased`}>
-      <body className="cms min-h-full bg-cms-canvas font-cms text-cms-ink">
+      {/* Extensions such as Grammarly add attributes to <body> before React hydrates; this ignores only those. */}
+      <body className="cms min-h-full bg-cms-canvas font-cms text-cms-ink" suppressHydrationWarning>
         {/* Lives above every admin route so a toast survives the redirect after sign-in. */}
         <ToastProvider>{children}</ToastProvider>
       </body>
