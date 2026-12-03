@@ -4,7 +4,7 @@ Accepted and implemented in `src/`. Phases B through E are in the repo: foundati
 
 The plan below is still the source of truth.
 
-The public website is not a content source. Company facts, programs, addresses, phone numbers, social links, articles, and photos from that site are out of scope. Section 0 of `landing-page-prompt.md` left almost every input blank. Those values ship as flagged placeholders until someone supplies them. The only filled geographic fact is the primary city: **Medan, North Sumatra, Indonesia**.
+The public website is not a content source. Company facts, programs, addresses, phone numbers, social links, articles, and photos from that site are out of scope. The original project brief left almost every input blank. Those values ship as flagged placeholders until someone supplies them. The only filled geographic fact is the primary city: **Medan, North Sumatra, Indonesia**.
 
 The implementation in `src/` follows this plan. Company facts stay as placeholders.
 
