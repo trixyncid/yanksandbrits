@@ -26,10 +26,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const locale = await resolveLocale(params);
   const article = await getPublishedArticle(slug);
   if (!article) return {};
-  const metadata = pageMetadata(locale, `/articles/${article.slug}`, article.seoTitle || article.title, article.seoDescription || article.excerpt);
+  const metadata = pageMetadata(locale, `/articles/${article.slug}`, article.seoTitle || article.title, article.seoDescription || article.excerpt, {
+    image: article.coverImage ?? undefined,
+    article: true,
+  });
   return {
     ...metadata,
-    ...(article.coverImage ? { openGraph: { ...metadata.openGraph, type: "article", images: [{ url: article.coverImage }] } } : {}),
     ...(article.noindex ? { robots: { index: false, follow: true } } : {}),
   };
 }

@@ -3,7 +3,21 @@ import { getSettings } from "@/lib/content";
 import { branches, openingHours } from "@/content/branches";
 import type { Metadata } from "next";
 
-export function pageMetadata(_locale: Locale, path: string, title: string, description: string): Metadata {
+/** The generated brand card (app/[locale]/opengraph-image.tsx), served unprefixed. */
+const shareImage = "/opengraph-image";
+
+/**
+ * Per-page metadata. Next merges openGraph and twitter shallowly, so each page must carry its own
+ * share image: without one, links shared on WhatsApp or social media show no picture.
+ */
+export function pageMetadata(
+  _locale: Locale,
+  path: string,
+  title: string,
+  description: string,
+  { image, article = false }: { image?: string; article?: boolean } = {},
+): Metadata {
+  const images = [image || shareImage];
   return {
     title,
     description,
@@ -12,13 +26,16 @@ export function pageMetadata(_locale: Locale, path: string, title: string, descr
       title,
       description,
       url: path,
+      siteName: getSettings().companyName,
       locale: "en_US",
-      type: "website",
+      type: article ? "article" : "website",
+      images,
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images,
     },
   };
 }

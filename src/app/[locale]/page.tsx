@@ -1,6 +1,6 @@
 import { HomeView } from "@/components/sections/home-view";
 import { getPublishedArticles } from "@/lib/articles";
-import { getBundle } from "@/lib/content";
+import { getBundle, getSettings } from "@/lib/content";
 import { getNextExpo } from "@/lib/expos";
 import { getHomeContent } from "@/lib/home";
 import { getPrograms } from "@/lib/programs";
@@ -13,7 +13,8 @@ import { pageMetadata } from "@/lib/seo/metadata";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const locale = await resolveLocale(params);
   const copy = getBundle(locale);
-  return pageMetadata(locale, "/", copy.seo.home.title, copy.seo.home.description);
+  // The layout's title template skips its own segment, so the home title names the brand itself.
+  return pageMetadata(locale, "/", `${getSettings().companyName} · ${copy.seo.home.title}`, copy.seo.home.description);
 }
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {

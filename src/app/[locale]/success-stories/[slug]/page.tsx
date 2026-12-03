@@ -22,8 +22,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const story = await getStory(slug);
   if (!story) return {};
   const title = `${story.studentName}'s story`.slice(0, 60);
-  const metadata = pageMetadata(locale, `/success-stories/${story.slug}`, title, story.headline.slice(0, 155));
-  return story.photo ? { ...metadata, openGraph: { ...metadata.openGraph, type: "article", images: [{ url: story.photo }] } } : metadata;
+  return pageMetadata(locale, `/success-stories/${story.slug}`, title, story.headline.slice(0, 155), { image: story.photo ?? undefined, article: true });
 }
 
 // Stories published after a build stream in behind a skeleton (same as articles and programs).

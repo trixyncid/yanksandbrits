@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const locale = await resolveLocale(params);
   const program = await getProgram(locale, slug);
   if (!program) return {};
-  return pageMetadata(locale, `/programs/${program.slug}`, program.seoTitle, program.seoDescription);
+  return pageMetadata(locale, `/programs/${program.slug}`, program.seoTitle, program.seoDescription, { image: program.image });
 }
 
 type Params = Promise<{ locale: string; slug: string }>;

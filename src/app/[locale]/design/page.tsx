@@ -10,7 +10,8 @@ import { notFound } from "next/navigation";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const locale = await resolveLocale(params);
   const seo = getBundle(locale).seo.design;
-  return pageMetadata(locale, "/design", seo.title, seo.description);
+  // An internal component showcase: reachable, but kept out of search results.
+  return { ...pageMetadata(locale, "/design", seo.title, seo.description), robots: { index: false, follow: false } };
 }
 
 export default async function DesignPage({ params }: { params: Promise<{ locale: string }> }) {
