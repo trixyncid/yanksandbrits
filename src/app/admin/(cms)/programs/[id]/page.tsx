@@ -34,7 +34,6 @@ export default async function EditProgramPage({ params }: { params: Promise<{ id
         targetAudience: program.targetAudience,
         format: program.format,
         formatLabel: program.formatLabel,
-        duration: program.duration,
         schedule: program.schedule,
         level: program.level,
         outcomes: program.outcomes,

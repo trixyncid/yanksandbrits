@@ -160,7 +160,6 @@ model Program {
   targetAudience String          @default("")
   format         ProgramFormat   @default(hybrid)
   formatLabel    String          @default("")
-  duration       String          @default("")
   schedule       String          @default("")
   level          String          @default("")
   outcomes       String[]        @default([])

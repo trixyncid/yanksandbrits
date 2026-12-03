@@ -64,7 +64,6 @@ export const programInputSchema = z.object({
   targetAudience: text(300),
   format: z.enum(["online", "offline", "hybrid"]),
   formatLabel: text(160),
-  duration: text(60),
   schedule: text(80),
   level: text(160),
   outcomes: z.array(z.string().trim().min(1).max(200)).max(8),

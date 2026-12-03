@@ -31,7 +31,6 @@ const formatNames = {
 function labelsFor(locale: Locale, program: Program) {
   return {
     home: "Home",
-    duration: "Duration",
     format: "Format",
     level: "Level",
     schedule: "Schedule",
@@ -44,7 +43,6 @@ function labelsFor(locale: Locale, program: Program) {
     path: "Learning path",
     pathTitle: "From first assessment to test-ready.",
     pathBody: "Module order is tuned after the first assessment. Your counsellor shifts the focus if one area falls behind.",
-    modules: (count: number) => `${count} ${count === 1 ? "module" : "modules"}`,
     startTitle: "Start with a free assessment",
     startBody: "We check your level first, then suggest a timetable.",
     loopEyebrow: "Counsellor-led",
@@ -155,8 +153,6 @@ export function ProgramDetailView({ locale, copy, program, others, faqs, company
               <p className="font-display text-xl text-ink">{labels.atAGlance}</p>
               <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line text-sm [&>*:last-child:nth-child(odd)]:col-span-2">
                 {[
-                  { label: labels.duration, value: program.duration },
-                  { label: labels.path, value: program.syllabus.length ? labels.modules(program.syllabus.length) : "" },
                   { label: labels.level, value: program.level },
                   { label: labels.format, value: formatNames.en[program.format] },
                 ]
@@ -294,13 +290,7 @@ export function ProgramDetailView({ locale, copy, program, others, faqs, company
                     </div>
                     <h3 className="mt-5 font-display text-xl text-ink group-hover:text-brand">{other.name}</h3>
                     <p className="mt-2 mb-6 line-clamp-3 text-[0.95rem] leading-6 text-muted">{other.summary}</p>
-                    <dl className="mt-auto grid grid-cols-2 gap-4 border-t border-line pt-4 text-sm">
-                      {other.duration ? (
-                        <div>
-                          <dd className="font-semibold text-ink">{other.duration}</dd>
-                          <dt className="text-muted">{labels.duration}</dt>
-                        </div>
-                      ) : null}
+                    <dl className="mt-auto border-t border-line pt-4 text-sm">
                       <div>
                         <dd className="font-semibold text-ink">{formatNames.en[other.format]}</dd>
                         <dt className="text-muted">{labels.format}</dt>

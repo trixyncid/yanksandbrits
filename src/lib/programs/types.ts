@@ -11,7 +11,6 @@ export type Program = {
   targetAudience: string;
   format: "online" | "offline" | "hybrid";
   formatLabel: string;
-  duration: string;
   schedule: string;
   level: string;
   outcomes: string[];

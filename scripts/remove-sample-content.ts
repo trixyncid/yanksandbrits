@@ -4,23 +4,21 @@
 //   bun run content:clean-samples --apply    # changes it
 //
 // Safe to run more than once, and on any environment (it reads DATABASE_URL):
-// - clears the invented duration and timetable from programs;
+// - clears the invented timetable from programs;
 // - rewrites FAQ answers that quote sample figures (they stay hidden until an editor publishes them).
 import { db } from "../src/lib/db";
 import { getBundledFaqs } from "../src/lib/content";
 
 const apply = process.argv.includes("--apply");
-const sampleDuration = /^(12 weeks|12 minggu)$/i;
 const sampleSchedule = /^(tue & thu, 16:00|selasa & kamis, 16\.00)$/i;
 // The sentence that names a sample timetable, in either language.
 const sampleTimetable = /\s*(sample timetable|contoh jadwal)[^.]*\.?/gi;
 
 const changes: string[] = [];
 
-const programs = await db.program.findMany({ select: { id: true, locale: true, slug: true, duration: true, schedule: true, formatLabel: true } });
+const programs = await db.program.findMany({ select: { id: true, locale: true, slug: true, schedule: true, formatLabel: true } });
 for (const program of programs) {
-  const data: { duration?: string; schedule?: string; formatLabel?: string } = {};
-  if (sampleDuration.test(program.duration.trim())) data.duration = "";
+  const data: { schedule?: string; formatLabel?: string } = {};
   if (sampleSchedule.test(program.schedule.trim())) data.schedule = "";
   const label = program.formatLabel.replace(sampleTimetable, "").trim();
   if (label !== program.formatLabel) data.formatLabel = label;

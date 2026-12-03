@@ -74,7 +74,6 @@ async function seedPrograms() {
         targetAudience: program.targetAudience,
         format: program.format,
         formatLabel: program.formatLabel,
-        duration: program.duration,
         schedule: program.schedule,
         level: program.level,
         outcomes: program.outcomes,

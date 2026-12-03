@@ -46,7 +46,6 @@ function toProgram(row: ProgramRow): Program {
     targetAudience: row.targetAudience,
     format: row.format,
     formatLabel: row.formatLabel,
-    duration: row.duration,
     schedule: row.schedule,
     level: row.level,
     outcomes: row.outcomes,

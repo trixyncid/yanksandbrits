@@ -50,12 +50,6 @@ export function ProgramsShowcase({
                   <div>
                     <p className="text-[0.95rem] leading-7 text-muted">{program.summary}</p>
                     <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-                      {program.duration ? (
-                        <div>
-                          <dt className="sr-only">Duration</dt>
-                          <dd className="font-semibold text-ink">{program.duration}</dd>
-                        </div>
-                      ) : null}
                       {program.formatLabel ? (
                         <div>
                           <dt className="sr-only">Format</dt>

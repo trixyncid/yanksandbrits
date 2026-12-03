@@ -29,7 +29,6 @@ export default async function NewProgramPage() {
         targetAudience: "",
         format: "hybrid",
         formatLabel: "",
-        duration: "",
         schedule: "",
         level: "",
         outcomes: [""],

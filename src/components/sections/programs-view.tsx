@@ -90,7 +90,6 @@ export function ProgramsView({ locale, copy, programs, intro }: { locale: Locale
     pathsTitle: "Find the path that fits the target.",
     outcomes: "What you work on",
     forWho: "Who it's for",
-    duration: "Duration",
     format: "Format",
     next: "Ready to start?",
     nextBody: "Tell us your score target or campus goal. We will help pick a program and book a free consultation.",
@@ -179,12 +178,6 @@ export function ProgramsView({ locale, copy, programs, intro }: { locale: Locale
                           <dt className="text-muted">{labels.forWho}</dt>
                           <dd className="mt-0.5 font-semibold leading-6 text-ink">{program.targetAudience}</dd>
                         </div>
-                        {program.duration ? (
-                          <div>
-                            <dt className="text-muted">{labels.duration}</dt>
-                            <dd className="mt-0.5 font-semibold text-ink">{program.duration}</dd>
-                          </div>
-                        ) : null}
                         {program.formatLabel ? (
                           <div>
                             <dt className="text-muted">{labels.format}</dt>

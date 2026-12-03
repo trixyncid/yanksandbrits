@@ -13,7 +13,6 @@ export type ProgramContent = {
   targetAudience: string;
   format: "hybrid";
   formatLabel: string;
-  duration: string;
   schedule: string;
   level: string;
   syllabus: string[];

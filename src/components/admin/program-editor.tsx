@@ -28,7 +28,6 @@ export type ProgramDraft = {
   targetAudience: string;
   format: "online" | "offline" | "hybrid";
   formatLabel: string;
-  duration: string;
   schedule: string;
   level: string;
   outcomes: string[];
@@ -76,8 +75,7 @@ export function ProgramEditor({ initial, images, canDelete }: { initial: Program
       targetAudience: draft.targetAudience,
       format: draft.format,
       formatLabel: draft.formatLabel,
-      duration: draft.duration,
-      // No longer edited or shown (the "At a glance" strip was removed); stored values pass through unchanged.
+      // Schedule is no longer edited; its stored value passes through unchanged so saving never wipes it.
       schedule: draft.schedule,
       level: draft.level,
       outcomes: draft.outcomes.map((item) => item.trim()).filter(Boolean),
@@ -202,9 +200,6 @@ export function ProgramEditor({ initial, images, canDelete }: { initial: Program
 
           <Card title="Details" description="Shown around the site: the program page header, the Programs page, and the menu.">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field id="duration" label="Duration" hint="Shown in the program page header." error={errors.duration}>
-                <Input id="duration" maxLength={60} value={draft.duration} onChange={(event) => update("duration", event.target.value)} placeholder="12 weeks" aria-describedby="duration-hint" />
-              </Field>
               <Field id="category" label="Category" hint="Groups programs in the menu.">
                 <Select id="category" value={draft.category} onChange={(event) => update("category", event.target.value as ProgramDraft["category"])} aria-describedby="category-hint">
                   <option value="language">Language</option>

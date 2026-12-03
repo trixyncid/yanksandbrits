@@ -22,8 +22,7 @@ const programSchema = z.object({
   targetAudience: z.string().min(1),
   format: z.literal("hybrid"),
   formatLabel: z.string().min(1),
-  // Set per program in the CMS once confirmed; empty hides them on the site.
-  duration: z.string(),
+  // Set per program in the CMS once confirmed; empty hides it on the site.
   schedule: z.string(),
   level: z.string().min(1),
   syllabus: z.array(z.string()).min(1),

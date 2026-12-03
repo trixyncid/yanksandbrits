@@ -96,7 +96,7 @@ describe("programs", () => {
     const { programInputSchema } = await import("../../src/lib/cms/validation");
     const base = {
       id: null, locale: "en", slug: "sat-prep", published: true, category: "academic", name: "SAT", tag: "", headline: "",
-      summary: "Prep.", targetAudience: "", format: "hybrid", formatLabel: "", duration: "", schedule: "", level: "",
+      summary: "Prep.", targetAudience: "", format: "hybrid", formatLabel: "", schedule: "", level: "",
       outcomes: [], syllabus: [], image: "/images/class.jpg", imageAlt: "", seoTitle: "", seoDescription: "",
     };
     expect(programInputSchema.safeParse(base).success).toBe(true);
